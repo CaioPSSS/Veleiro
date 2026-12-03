@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="dark_bg">#FF0F141C</color>
+    <color name="dark_card">#FF1A2230</color>
+    <color name="dark_card_elevated">#FF232E40</color>
+    <color name="accent_blue">#FF2196F3</color>
+    <color name="emergency_red">#FFE53935</color>
+    <color name="status_green">#FF4CAF50</color>
+    <color name="status_yellow">#FFFFC107</color>
+    <color name="status_orange">#FFFF9800</color>
+    <color name="text_secondary">#FF90A4AE</color>
+</resources>

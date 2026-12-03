@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">Controle Veleiro</string>
+    <string name="action_settings">Configurações</string>
+    <string name="btn_conectar">CONECTAR</string>
+    <string name="btn_desconectar">DESCONECTAR</string>
+    <string name="btn_emergencia">EMERGÊNCIA</string>
+    <string name="label_luzes">LUZES</string>
+    <string name="label_vela">VELA</string>
+    <string name="label_leme">LEME</string>
+    <string name="status_desconectado">USB OFF</string>
+    <string name="status_conectado">USB OK • AGUARDANDO RF</string>
+    <string name="status_rf_ok">LINK RF OK</string>
+    <string name="status_rf_lost">SEM SINAL RF!</string>
+    <string name="status_bateria_aguardando">BAT: -- V</string>
+    <string name="telemetria_nenhuma">RX: Sem dados</string>
+    <string name="preset_orca">ORÇA</string>
+    <string name="preset_traves">TRAVÉS</string>
+    <string name="preset_popa">POPA</string>
+    <string name="label_auto_center">Auto-Centro</string>
+    <string name="label_tts_on">🔊</string>
+    <string name="label_tts_off">🔇</string>
+</resources>
