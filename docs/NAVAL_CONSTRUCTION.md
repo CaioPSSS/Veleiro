@@ -139,8 +139,8 @@ Como o volume interno do casco é **contínuo** entre a popa e a proa e os 2 com
 
 1. **Compartimentos Traseiros (Popa):** Selados permanentemente com acetato/epóxi e reforço estrutural de bambu.
 2. **Escotilha Dianteira de Estibordo (`58 × 28 mm`, acesso à bateria LiPo fixa para recarga JST-XH e USB):**
-   - Por ficar a apenas ~6 mm da borda e submergir aos **24,0° de adernamento**, exige vedação IP68.
-   - **Projeto:** Contra-flange interna de plástico rígido (policarbonato/acrílico/PVC) colada por baixo do convés com epóxi + **6 porcas cativas M2.5 inox/latão** coladas sob a contra-flange + **gaxeta moldada *in-loco* com silicone neutro** (30% de compressão = ~127 N de aperto uniforme) + tampa transparente de policarbonato/acrílico 2 mm (`66 × 36 mm`) presa por **6 parafusos M2.5 inox** + **membrana respirável hidrofóbica ePTFE** colada em furo de 3–4 mm na tampa para equalizar os ±10,2 kPa térmicos sem deixar entrar água.
+   - Por ficar a apenas ~6 mm da borda e submergir aos **24,0° de adernamento**, exige vedação IP68, mas sem precisar trabalhar por baixo da face interna do convés.
+   - **Projeto (100% Externo — montado na bancada e colado por cima do convés):** Moldura base assimétrica (`70 × 42 mm`, janela `58 × 28 mm`; `5 mm` na borda de estibordo, `9 mm` na borda interna) com **aba-gaveta em "L"** colada na borda estreita de estibordo + **2 prisioneiros invertidos M2.5** na borda interna larga + **gaxeta de silicone moldada com filme PVC** + tampa transparente de policarbonato/acrílico 2 mm (`66 × 39 mm`) presa por **2 porcas manuais/borboleta M2.5 inox** + **membrana respirável hidrofóbica ePTFE** colada em furo de 3–4 mm na tampa para equalizar os ±10,2 kPa térmicos sem deixar entrar água.
    - *Nota de segurança:* Abrir sempre esta tampa durante o carregamento balanceado da LiPo 2S.
 3. **Furo Menor de Bombordo (`27 × 25 mm`, Chave Liga/Desliga):**
    - Selar permanentemente com **sub-placa rígida** colada em epóxi contendo recorte padrão `19,2 × 13,0 mm` para chave gangorra KCD11 vestida com **capuz de silicone estanque IP67** (acionamento externo sem abrir o casco).

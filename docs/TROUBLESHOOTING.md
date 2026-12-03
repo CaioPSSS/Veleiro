@@ -21,13 +21,13 @@ Este documento consolida as decisões históricas, os achados da auditoria compl
 
 ### e. Vedação Dianteira, Pressão Térmica e Lubrificação do Leme
 - **Vaselina Pura Reprovada:** Derrete entre 37 °C e 48 °C sob sol no convés vermelho escuro; substituída por **Graxa de Silicone Dielétrica NLGI #2 ou Graxa Náutica com PTFE** injetada por seringa + cânula flexível de cateter por baixo da popa (com a frente aberta).
-- **Casco Contínuo & Pressurização Solar (+10,2 kPa):** Uso obrigatório de contra-flange interna + 6 parafusos inox M2.5 + gaxeta de silicone moldada + membrana respirável hidrofóbica ePTFE na tampa de estibordo, e sub-placa com capuz de silicone IP67 na chave de bombordo (cortando `+Bateria` antes do divisor `100k/10k`).
+- **Casco Contínuo & Pressurização Solar (+10,2 kPa):** Uso obrigatório de moldura externa colada por cima do convés (`70 × 42 mm`) com aba-gaveta em "L" + 2 prisioneiros invertidos M2.5 com porcas manuais + gaxeta de silicone moldada + membrana respirável hidrofóbica ePTFE na tampa de estibordo, e sub-placa com capuz de silicone IP67 na chave de bombordo (cortando `+Bateria` antes do divisor `100k/10k`).
 
 ## 2. Checklist de Pendências Físicas Restantes
 
 - [ ] **Fiação da Chave Geral:** Garantir corte no `+Bateria` *antes* dos dois Bucks e *antes* do divisor `100k/10k`.
 - [ ] **Fechamento Estanque Bombordo (`27 × 25 mm`):** Colar sub-placa `19,2 × 13,0 mm` + instalar chave KCD11 com capuz de silicone IP67.
-- [ ] **Escotilha Dianteira Estibordo (`58 × 28 mm`):** Instalar contra-flange interna com 6 porcas M2.5, gaxeta de silicone, membrana ePTFE e tampa transparente com parafusos cativos.
+- [ ] **Escotilha Dianteira Estibordo (`58 × 28 mm`):** Montar na bancada e colar por cima a moldura `70 × 42 mm` com aba-gaveta em "L", 2 prisioneiros M2.5, gaxeta de silicone, tampa `66 × 39 mm` com membrana ePTFE e 2 porcas manuais.
 - [ ] **Tubo do Leme (Popa):** Injetar 0,3–0,6 mL de Graxa de Silicone NLGI #2 / Graxa Náutica PTFE por baixo (com tampa dianteira aberta) + instalar anel raspador externo.
 - [ ] **Blindagem do Bastão TX USB OTG:** Adicionar capacitor `100–470 µF` no HC-12 e proteger mecanicamente a mola e os fios.
 - [ ] **Calibração ADC & Teste Final em Água:** Aferir tensão real da LiPo 2S com multímetro, ajustar `tensaoRefInterna` se necessário, testar imersão/adernamento estático e alcance RF de 50–100 m.

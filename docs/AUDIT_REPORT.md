@@ -97,33 +97,42 @@ Como o veleiro flutuou bem nivelado com **~2,0 cm de borda livre** na meia-nau c
 
 Como o interior do casco é **contínuo** entre a popa selada e a proa:
 - **Física Térmica:** Aquecer o ar aprisionado de $25\ ^\circ\text{C}$ (sombra) para $55\ ^\circ\text{C}$ (sol sobre convés vermelho escuro) gera **$\Delta P = +10.201\text{ Pa}$ ($+104\text{ cm H}_2\text{O}$)** — **30× maior** que a pressão hidrostática da água na popa ($343\text{ Pa}$). Sobre a tampa de estibordo ($58 \times 28\text{ mm}$), isso aplica **$16,6\text{ N}$ ($\sim 1,69\text{ kgf}$)** empurrando a tampa para cima!
-- **Por que ímãs pequenos falhariam:** Comprimir uma gaxeta macia de silicone (perímetro $188\text{ mm}$, $30\%$ de deformação) exige **~127 N (~13,0 kgf)** de aperto total. Quatro ímãs pequenos (4×2 mm) entregariam apenas ~1,8 kgf, cedendo à pressão solar e vazando aos 24° de adernamento. **Seis parafusos inox M2.5** em porcas cativas entregam **>40 kgf** com margem total mesmo nos 6 mm estreitos da borda.
+- **Por que ímãs pequenos falhariam:** Comprimir uma gaxeta macia de silicone (perímetro $188\text{ mm}$, $30\%$ de deformação) exige **~127 N (~13,0 kgf)** de aperto total. Quatro ímãs pequenos (4×2 mm) entregariam apenas ~1,8 kgf, cedendo à pressão solar e vazando aos 24° de adernamento. Como trabalhar por baixo da face interna do convés é inviável com o casco já montado, a solução definitiva é montar na bancada uma **moldura externa ("colarinho") colada 100% POR CIMA do convés**, usando uma **aba-gaveta em "L"** como trava contínua na borda estreita de estibordo + **2 prisioneiros invertidos M2.5** no lado interno largo.
 
 ```mermaid
 flowchart LR
-    subgraph Estibordo ["Furo Estibordo (58x28mm) - Acesso Recarga JST-XH"]
-        CF["Contra-Flange Interna<br/>Policarbonato/PVC colada em Epóxi"] --> PN["6x Porcas M2.5 Inox<br/>coladas sob a flange"]
-        PN --> GX["Gaxeta de Silicone Neutro<br/>moldada in-loco (Filme PVC)"]
-        GX --> TP["Tampa Transparente 2mm<br/>(66x36mm) + 6x Parafusos M2.5"]
-        TP --> PTFE["Membrana Respirável ePTFE<br/>(Furo 3-4mm: alivia +-10.2 kPa)"]
+    subgraph Estibordo ["Furo Estibordo (58x28mm) - Montagem 100% Externa por Cima"]
+        CF["Moldura Base 70x42mm<br/>(Colada por cima do convés)"] --> PN["Borda Estreita (5mm): Aba-Gaveta em L<br/>Borda Larga (9mm): 2x Prisioneiros M2.5"]
+        PN --> GX["Gaxeta de Silicone Neutro<br/>moldada na bancada (Filme PVC)"]
+        GX --> TP["Tampa Transparente 2mm (66x39mm)<br/>+ 2x Porcas Manuais + Respiro ePTFE"]
     end
     subgraph Bombordo ["Furo Bombordo (27x25mm) - Chave Geral"]
         SP["Sub-placa PVC/Acrílico<br/>colada com Epóxi (rasgo 19.2x13mm)"] --> SW["Chave KCD11 + Capuz Silicone IP67<br/>Corta +Bateria ANTES do divisor"]
     end
 ```
 
-### 4.1 Furo Dianteiro de Estibordo (`58 × 28 mm`) — Escotilha IP68 com Respiro ePTFE
-1. **Contra-flange interna:** Recorte um retângulo de chapa rígida (policarbonato, acrílico ou PVC de 2 mm) medindo **~70 × 38 mm** com janela interna recortada de **~54 × 24 mm** (ajuste o lado externo de estibordo para acompanhar a curvatura interna da borda do casco onde há ~6 mm de convés).
-2. **Furação e Porcas Cativas:** Faça 6 furos de 2,8 mm distribuídos no perímetro (2 em cada lado longo, 1 em cada lado curto). Passe parafusos M2.5 provisórios com porcas inox M2.5 por baixo, trave cada porca com gota de cianoacrilato e envolva a lateral das porcas com epóxi (sem sujar a rosca).
-3. **Colagem sob o convés:** Lixe a face inferior interna da borda do furo, limpe com álcool isopropílico e cole a contra-flange por dentro pressionando com grampos/prendedores até a cura total do epóxi.
-4. **Gaxeta de silicone moldada *in-loco*:**
-   - Aplique um cordão fino e contínuo (~2,5 mm) de **silicone neutro/acético** sobre a borda superior plana da contra-flange/convés ao redor do furo.
-   - Cubra imediatamente com **filme plástico PVC de cozinha** bem esticado e encoste levemente a tampa transparente já furada (`66 × 36 mm` em policarbonato/acrílico 2 mm) para nivelar a superfície.
-   - Após 24 h de cura, retire a tampa e o filme PVC: forma-se uma junta plana sob medida com anéis contínuos nos 6 furos.
-5. **Parafusos cativos e Respiro ePTFE:**
-   - Coloque um mini O-ring ou arruela de borracha sob a cabeça dos 6 parafusos inox M2.5.
-   - Fure a tampa com broca de **3,0–4,0 mm** em local livre e cole por dentro um disco de **membrana adesiva hidrofóbica ePTFE** para equalizar os ±10,2 kPa térmicos sem permitir entrada de água líquida.
-6. **Organizador interno de carga:** Fixe uma tira de velcro ou clipe na parede interna da escotilha para manter o conector `JST-XH` (3 vias) e o plugue de carga da LiPo 2S acessíveis — e **sempre carregue com a tampa aberta**.
+### 4.1 Furo Dianteiro de Estibordo (`58 × 28 mm`) — Escotilha IP68 100% Externa ("Aba-Gaveta em L + 2 Prisioneiros")
+
+Tudo é montado **fora do barco, na bancada**, e depois colado **por cima** da face externa do convés (zero necessidade de colocar a mão ou porcas por baixo do convés):
+
+1. **Moldura Base ("Colarinho" Assimétrico em Policarbonato/Acrílico/PVC 2–3 mm):**
+   - Recorte externo de **`70 × 42 mm`** e janela interna de **`58 × 28 mm`** (alinhada exatamente ao furo atual do convés, sem perder espaço para puxar o cabo `JST-XH` ou plugar USB no Nano).
+   - Distribua as abas assimetricamente conforme o espaço real do convés: **`5,0 mm`** na borda externa de estibordo (cabe antes da quina do costado), **`5,5 mm`** na proa, **`6,0 mm`** na popa e **`9,0 mm`** na borda interna (lado do mastro).
+2. **2 Prisioneiros Invertidos na Borda Larga (`9,0 mm`) — na bancada:**
+   - Faça 2 furos de `2,5 mm` na aba interna larga (`9,0 mm`), espaçados ~36 mm entre si, com leve escareado na face inferior.
+   - Passe **2 parafusos inox M2.5 × 10 mm de cabeça chata de baixo para cima**, travando as cabeças rente à face inferior com cianoacrilato/epóxi para que a base permaneça plana e os 2 pinos roscados apontem para cima.
+3. **Aba-Gaveta em "L" na Borda Estreita (`5,0 mm`) — na bancada:**
+   - Ao longo dos `70 mm` da borda estreita de estibordo, cole sobre a moldura uma **tira espaçadora** (`70 × 2,0 mm`, altura `~3,0 mm`) e, por cima dela, uma **aba retentora superior** (`70 × 5,0 mm`, espessura `2,0 mm`). Isso forma uma fenda horizontal ("gaveta") de `3,0 mm` de profundidade × `3,0 mm` de altura ao longo de toda a borda que mergulha primeiro aos 24,0°.
+4. **Gaxeta de silicone moldada na bancada:**
+   - Aplique um cordão contínuo (~2,0 mm) de **silicone neutro/acético** na face superior da moldura contornando a janela `58 × 28 mm` (por dentro da linha dos 2 prisioneiros).
+   - Cubra com **filme plástico PVC de cozinha** bem esticado e encoste levemente a tampa transparente para nivelar até curar (24 h), obtendo uma junta plana sob medida.
+5. **Tampa Transparente (`66 × 39 mm`, Policarbonato/Acrílico 2 mm) + Respiro ePTFE:**
+   - Faça 2 furos folgados (`3,0–3,2 mm`) para a tampa entrar inclinada (~15°) dentro da aba em "L" de estibordo e assentar sobre os 2 prisioneiros M2.5.
+   - Fure a tampa com broca de **3,0–4,0 mm** em área livre e cole por baixo um disco de **membrana adesiva hidrofóbica ePTFE** (equaliza os $\pm 10,2\text{ kPa}$ térmicos sem entrar água).
+6. **Colagem Única por Cima do Convés & Fechamento sem Ferramentas:**
+   - Lixe levemente o contorno superior da tinta vermelha ao redor do furo `58 × 28 mm`, limpe com álcool isopropílico e cole a face inferior plana da moldura **diretamente por cima do convés** com epóxi ou selante estrutural híbrido/silicone neutro.
+   - Na beira d'água, encaixe a borda de estibordo da tampa na aba em "L" (que atua como fulcro contínuo comprimindo toda a borda externa) e aperte à mão **apenas 2 porcas recartilhadas ou borboleta M2.5 inox** com arruela de borracha/silicone nos prisioneiros internos — abre e fecha em segundos sem ferramentas!
+   - **Sempre carregue a LiPo 2S com a tampa aberta**, mantendo o conector `JST-XH` acessível em um clipe/velcro interno.
 
 ### 4.2 Furo Dianteiro de Bombordo (`27 × 25 mm`) — Sub-Placa + Capuz IP67 + Corte Total
 1. **Recorte da sub-placa:** Corte um retângulo de PVC rígido ou policarbonato de **~34 × 32 mm** e abra no centro o rasgo exato da chave gangorra KCD11 (**`19,2 × 13,0 mm`**).
