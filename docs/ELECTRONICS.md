@@ -40,6 +40,9 @@ flowchart TD
     Arduino -- D4 --> LEDA
     Arduino -- D9 PWM --> Servos
     Arduino -- D10 PWM --> Servos
+    Arduino <-- "I2C A4/A5 (3.3V pull-up)" --> MPU6050["MPU6050 (0x68)<br/>Roll / Pitch / GyroZ"]
+    Arduino <-- "I2C A4/A5" --> QMC5883L["QMC5883L (0x0D)<br/>Bússola 3D no Bico da Proa"]
+    Arduino <-- "I2C A4/A5" --> AS5600["AS5600 (0x36)<br/>Biruta Sem Furo (Sob Convés)"]
 ```
 
 ## 2. Microcontrolador
@@ -49,13 +52,15 @@ Unidade central: **Arduino Nano ou Pro Mini** (ATmega328P, 5V, 16MHz).
 | Pino | Função | Componente | Notas |
 | :--- | :--- | :--- | :--- |
 | **A0** | ADC Bateria | Divisor 100k/10k + Cap 100nF | Ref. interna 1.1V (`tensaoRefInterna` calibrável) |
+| **A4 (SDA)** | I2C Dados | MPU6050 + QMC5883L + AS5600 | Pull-ups internos 5V do AVR desligados via software |
+| **A5 (SCL)** | I2C Clock | MPU6050 + QMC5883L + AS5600 | 100 kHz com `Wire.setWireTimeout(3000, true)` |
 | **D0 (RX)** | UART RX | HC-12 | Resistor 1kΩ em série |
 | **D1 (TX)** | UART TX | HC-12 | Direto |
 | **D2** | LED Bombordo | LED Vermelho | R=200Ω, ~15mA |
 | **D3** | LED Estibordo | LED Verde | R=150Ω, ~12mA |
 | **D4** | LED Alcançado | LED Branco | R=150Ω, ~12mA |
 | **D9** | PWM Servo | Servo Leme | Centro calibrado `90° + offSetLeme (10°)` |
-| **D10** | PWM Servo | Servo Vela MG996R | Alto torque, Lookup Table cosseno |
+| **D10** | PWM Servo | Servo Vela MG996R | Alto torque, Lookup Table cosseno em `PROGMEM` |
 
 ## 3. Alimentação Dual-Buck e Regra Crítica da Chave Geral (LiPo Fixa)
 
@@ -96,8 +101,15 @@ Unidade central: **Arduino Nano ou Pro Mini** (ATmega328P, 5V, 16MHz).
 | Subsistema | Situação | Consumo Estimado |
 | :--- | :--- | :--- |
 | **Lógica/Sistema (5V)** | Repouso (Arduino + HC-12 s/ LEDs) | ~30 mA |
+| **Sensores I2C (Nível 2)** | MPU6050 + QMC5883L + AS5600 | ~11 mA |
 | **Iluminação** | 3 LEDs Ativos | ~39 mA |
 | **Radiocomunicação** | Pico TX HC-12 | ~100 mA |
 | **Servos (Vela + Leme)** | Operação média vento moderado (8 nós) | ~240 mA |
 | **Servo de Vela** | Pico *Stall* MG996R | ~2500 mA |
-| **Autonomia Típica (LiPo 2S 850 mAh até 7.0V)** | Vento moderado (8 nós) | **~2,3 horas** |
+| **Autonomia Típica (LiPo 2S 850 mAh até 7.0V)** | Vento moderado (8 nós) c/ Nível 2 | **~2,2 horas** |
+
+## 8. Posicionamento Físico e Proteção do Barramento I2C (Nível 2)
+
+- **Alimentação dos Módulos (Regra Crítica do `AS5600`):** Os módulos `GY-521 (MPU6050)` e `GY-271 (QMC5883L)` possuem regulador LDO 3,3 V onboard e são ligados em **`VCC = 5,0 V` (Buck 2)**. Já o módulo branco **`AS5600`** costuma vir com o jumper/resistor **`R1 = 0 Ω`** ligando `VCC` direto ao chip de 3,3 V (máx. 3,6 V) — por isso, **ligue o `VCC` do `AS5600` diretamente no pino `3V3` (`3.3 V`) do Arduino Nano** (`~1,5 mA` de consumo) e o pino **`DIR` no `GND`** (sentido horário positivo), mantendo `OUT`/`GPO` desconectados.
+- **Proteção I2C 3,3 V:** O firmware v16.0 executa `digitalWrite(SDA, LOW); digitalWrite(SCL, LOW);` após `Wire.begin()`, desativando os pull-ups internos de 5 V do ATmega328P para que os pull-ups de 3,3 V das plaquinhas dominem o barramento sem forçar tensão nos chips.
+- **Afastamento Magnético do `QMC5883L`:** Instalar o `QMC5883L` em `x ≈ 12–14 cm` da proa (afastado do servo da vela `MG996R` e também do ímã da biruta lá no bico da proa em `x ≈ 2,5 cm`) — e executar a calibração de 360° + cancelamento harmônico no App v4.0.

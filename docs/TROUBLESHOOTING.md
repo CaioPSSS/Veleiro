@@ -42,3 +42,6 @@ Este documento consolida as decisões históricas, os achados da auditoria compl
 | **Leitura de Volts deslocada** | Tolerância ±9% da ref. interna 1.1V | Medir bateria com multímetro e ajustar `tensaoRefInterna` |
 | **Água ou bolhas no tubo do leme** | Graxa insuficiente ou vaselina derretida | Purgar e injetar Graxa de Silicone NLGI #2 / Náutica PTFE |
 | **LEDs em strobe contínuo (10 Hz)** | Bateria abaixo de 7.0V | Trazer o barco imediatamente e recarregar a LiPo 2S |
+| **Pílula `IMU`/`MAG`/`VENTO` cinza no App** | Sensor ainda não instalado ou fio `SDA`/`SCL` solto | Firmware v16.0 opera normalmente em fallback; checar `A4`/`A5` e alimentação |
+| **Pílula `VENTO` âmbar/vermelha (`FRACO`/`FORTE`/`AUSENTE`)** | Ímã do `AS5600` não é diametral ou distância fora da faixa | Usar ímã diametral 6×2 mm / 8×2 mm e ajustar espaçamento sob o convés |
+| **Piloto vira para o lado oposto ou `Roll` invertido** | Orientação física da plaquinha `MPU6050`/`QMC5883L` | Ajustar checkboxes em `🧭 CALIBRAR` → `Eixos & Sintonia` e salvar na EEPROM |

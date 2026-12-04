@@ -6,148 +6,220 @@
     android:background="@color/dark_bg"
     android:clipChildren="false"
     android:clipToPadding="false"
-    android:padding="8dp">
+    android:padding="6dp">
 
     <!-- ================================================================= -->
-    <!-- BARRA SUPERIOR COMPACTA: CONEXÃO, LINK RF, BATERIA, TTS, LUZES, EMERG -->
+    <!-- BARRA SUPERIOR COMPACTA: RF, PÍLULAS SENSORES, BAT, MODAIS, EMERG -->
     <!-- ================================================================= -->
-
-    <Button
-        android:id="@+id/btnConectar"
-        android:layout_width="wrap_content"
-        android:layout_height="40dp"
-        android:minWidth="0dp"
-        android:paddingStart="10dp"
-        android:paddingEnd="10dp"
-        android:text="@string/btn_conectar"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <TextView
-        android:id="@+id/tvStatusConexao"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="6dp"
-        android:background="#33E53935"
-        android:paddingStart="8dp"
-        android:paddingTop="4dp"
-        android:paddingEnd="8dp"
-        android:paddingBottom="4dp"
-        android:text="@string/status_desconectado"
-        android:textColor="@color/emergency_red"
-        android:textSize="11sp"
-        android:textStyle="bold"
-        app:layout_constraintBottom_toBottomOf="@+id/btnConectar"
-        app:layout_constraintStart_toEndOf="@+id/btnConectar"
-        app:layout_constraintTop_toTopOf="@+id/btnConectar" />
 
     <LinearLayout
-        android:id="@+id/layoutBateria"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:background="@color/dark_card"
+        android:id="@+id/topBar"
+        android:layout_width="0dp"
+        android:layout_height="38dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingTop="4dp"
-        android:paddingEnd="8dp"
-        android:paddingBottom="4dp"
-        app:layout_constraintBottom_toBottomOf="@+id/btnConectar"
-        app:layout_constraintStart_toEndOf="@+id/tvStatusConexao"
-        app:layout_constraintTop_toTopOf="@+id/btnConectar">
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
-        <TextView
-            android:id="@+id/tvIconeBateria"
+        <Button
+            android:id="@+id/btnConectar"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="🔋 "
-            android:textSize="13sp" />
-
-        <TextView
-            android:id="@+id/tvBateriaVolts"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="--.- V"
-            android:textColor="@color/white"
-            android:textSize="13sp"
+            android:layout_height="36dp"
+            android:minWidth="0dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text="@string/btn_conectar"
+            android:textSize="11sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/tvBateriaStatus"
+            android:id="@+id/tvStatusConexao"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:background="#33E53935"
+            android:paddingStart="6dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="3dp"
+            android:text="@string/status_desconectado"
+            android:textColor="@color/emergency_red"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/pillImu"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:background="@color/pill_off"
+            android:paddingStart="5dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="5dp"
+            android:paddingBottom="2dp"
+            android:text="IMU"
+            android:textColor="@color/text_secondary"
+            android:textSize="9sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/pillMag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="3dp"
+            android:background="@color/pill_off"
+            android:paddingStart="5dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="5dp"
+            android:paddingBottom="2dp"
+            android:text="MAG"
+            android:textColor="@color/text_secondary"
+            android:textSize="9sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/pillVento"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="3dp"
+            android:background="@color/pill_off"
+            android:paddingStart="5dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="5dp"
+            android:paddingBottom="2dp"
+            android:text="VENTO"
+            android:textColor="@color/text_secondary"
+            android:textSize="9sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:id="@+id/layoutBateria"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="5dp"
-            android:text="(Aguardando)"
-            android:textColor="@color/text_secondary"
-            android:textSize="11sp" />
+            android:background="@color/dark_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="6dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="3dp">
+
+            <TextView
+                android:id="@+id/tvIconeBateria"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🔋 "
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/tvBateriaVolts"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="--.- V"
+                android:textColor="@color/white"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvBateriaStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="3dp"
+                android:text="(...)"
+                android:textColor="@color/text_secondary"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <Button
+            android:id="@+id/btnMissoes"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginEnd="4dp"
+            android:backgroundTint="@color/dark_card_elevated"
+            android:minWidth="0dp"
+            android:paddingStart="7dp"
+            android:paddingEnd="7dp"
+            android:text="🎯 MISSÕES"
+            android:textColor="@color/white"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnCalibrar"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginEnd="4dp"
+            android:backgroundTint="@color/dark_card_elevated"
+            android:minWidth="0dp"
+            android:paddingStart="7dp"
+            android:paddingEnd="7dp"
+            android:text="🧭 CALIBRAR"
+            android:textColor="@color/white"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnTtsToggle"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="4dp"
+            android:backgroundTint="@color/dark_card_elevated"
+            android:minWidth="0dp"
+            android:padding="0dp"
+            android:text="@string/label_tts_on"
+            android:textColor="@color/white"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btnEmergencia"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginEnd="4dp"
+            android:backgroundTint="@color/emergency_red"
+            android:minWidth="0dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text="@string/btn_emergencia"
+            android:textColor="@color/white"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switch_leds"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_luzes"
+            android:textColor="@color/white"
+            android:textSize="10sp" />
     </LinearLayout>
 
-    <Button
-        android:id="@+id/btnTtsToggle"
-        android:layout_width="42dp"
-        android:layout_height="40dp"
-        android:layout_marginEnd="6dp"
-        android:backgroundTint="@color/dark_card_elevated"
-        android:minWidth="0dp"
-        android:padding="0dp"
-        android:text="@string/label_tts_on"
-        android:textColor="@color/white"
-        android:textSize="15sp"
-        app:layout_constraintBottom_toBottomOf="@+id/btnConectar"
-        app:layout_constraintEnd_toStartOf="@+id/btnEmergencia"
-        app:layout_constraintTop_toTopOf="@+id/btnConectar" />
-
-    <Button
-        android:id="@+id/btnEmergencia"
-        android:layout_width="wrap_content"
-        android:layout_height="40dp"
-        android:layout_marginEnd="6dp"
-        android:backgroundTint="@color/emergency_red"
-        android:minWidth="0dp"
-        android:paddingStart="10dp"
-        android:paddingEnd="10dp"
-        android:text="@string/btn_emergencia"
-        android:textColor="@color/white"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        app:layout_constraintBottom_toBottomOf="@+id/btnConectar"
-        app:layout_constraintEnd_toStartOf="@+id/switch_leds"
-        app:layout_constraintTop_toTopOf="@+id/btnConectar" />
-
-    <com.google.android.material.materialswitch.MaterialSwitch
-        android:id="@+id/switch_leds"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/label_luzes"
-        android:textColor="@color/white"
-        android:textSize="12sp"
-        app:layout_constraintBottom_toBottomOf="@+id/btnConectar"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/btnConectar" />
-
     <!-- ================================================================= -->
-    <!-- PAINEL ESQUERDO: VELA (SLIDER VERTICAL + PRESETS TÁTICOS)         -->
+    <!-- PAINEL ESQUERDO (0.29): VELA + AUTO-VELA + ANTI-RAJADA + PRESETS  -->
     <!-- ================================================================= -->
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/panelVela"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="6dp"
-        android:layout_marginEnd="6dp"
-        android:layout_marginBottom="4dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="4dp"
+        android:layout_marginBottom="3dp"
         android:background="@color/dark_card"
         android:clipChildren="false"
         android:clipToPadding="false"
-        android:padding="8dp"
+        android:padding="6dp"
         app:layout_constraintBottom_toTopOf="@+id/tvDiagnostico"
-        app:layout_constraintEnd_toStartOf="@+id/panelLeme"
-        app:layout_constraintHorizontal_weight="0.38"
+        app:layout_constraintEnd_toStartOf="@+id/panelCockpit"
+        app:layout_constraintHorizontal_weight="0.29"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/btnConectar">
+        app:layout_constraintTop_toBottomOf="@+id/topBar">
 
         <TextView
             android:id="@+id/labelVela"
@@ -155,7 +227,7 @@
             android:layout_height="wrap_content"
             android:text="@string/label_vela"
             android:textColor="@color/accent_blue"
-            android:textSize="14sp"
+            android:textSize="12sp"
             android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -164,33 +236,78 @@
             android:id="@+id/tvVelaValue"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="6dp"
             android:text="0 (0%)"
             android:textColor="@color/white"
-            android:textSize="16sp"
+            android:textSize="12sp"
             android:textStyle="bold"
             app:layout_constraintBaseline_toBaselineOf="@+id/labelVela"
             app:layout_constraintStart_toEndOf="@+id/labelVela" />
 
+        <TextView
+            android:id="@+id/tvGustBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@color/emergency_red"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="RAJADA!"
+            android:textColor="@color/white"
+            android:textSize="9sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <LinearLayout
+            android:id="@+id/layoutAssistVela"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:orientation="horizontal"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/labelVela">
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchAutoVela"
+                android:layout_width="0dp"
+                android:layout_height="32dp"
+                android:layout_weight="1"
+                android:text="AutoVela"
+                android:textColor="@color/white"
+                android:textSize="10sp" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchAutoGust"
+                android:layout_width="0dp"
+                android:layout_height="32dp"
+                android:layout_weight="1"
+                android:checked="true"
+                android:text="AntiRaj."
+                android:textColor="@color/white"
+                android:textSize="10sp" />
+        </LinearLayout>
+
         <FrameLayout
             android:id="@+id/containerSbVela"
-            android:layout_width="88dp"
+            android:layout_width="68dp"
             android:layout_height="0dp"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="2dp"
             android:clipChildren="false"
             android:clipToPadding="false"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/labelVela">
+            app:layout_constraintTop_toBottomOf="@+id/layoutAssistVela">
 
             <SeekBar
                 android:id="@+id/sbVela"
-                android:layout_width="210dp"
-                android:layout_height="64dp"
+                android:layout_width="175dp"
+                android:layout_height="52dp"
                 android:layout_gravity="center"
                 android:max="255"
-                android:maxHeight="48dp"
-                android:minHeight="48dp"
+                android:maxHeight="40dp"
+                android:minHeight="40dp"
                 android:progressDrawable="@android:drawable/progress_horizontal"
                 android:rotation="270"
                 android:splitTrack="false" />
@@ -200,37 +317,39 @@
             android:id="@+id/layoutPresetsVela"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_marginStart="8dp"
-            android:layout_marginTop="4dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="2dp"
             android:gravity="center"
             android:orientation="vertical"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@+id/containerSbVela"
-            app:layout_constraintTop_toBottomOf="@+id/labelVela">
+            app:layout_constraintTop_toBottomOf="@+id/layoutAssistVela">
 
             <Button
                 android:id="@+id/btnPresetOrca"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_marginBottom="4dp"
+                android:layout_marginBottom="3dp"
                 android:layout_weight="1"
                 android:backgroundTint="@color/dark_card_elevated"
+                android:padding="0dp"
                 android:text="@string/preset_orca"
                 android:textColor="@color/white"
-                android:textSize="12sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
             <Button
                 android:id="@+id/btnPresetTraves"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_marginBottom="4dp"
+                android:layout_marginBottom="3dp"
                 android:layout_weight="1"
                 android:backgroundTint="@color/dark_card_elevated"
+                android:padding="0dp"
                 android:text="@string/preset_traves"
                 android:textColor="@color/white"
-                android:textSize="12sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
             <Button
@@ -239,32 +358,178 @@
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:backgroundTint="@color/dark_card_elevated"
+                android:padding="0dp"
                 android:text="@string/preset_popa"
                 android:textColor="@color/white"
-                android:textSize="12sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
-
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <!-- ================================================================= -->
-    <!-- PAINEL DIREITO: LEME (AUTO-CENTRO CHAVEÁVEL + TRIM DIGITAL + SLIDER) -->
+    <!-- PAINEL CENTRAL (0.37): COCKPIT NAVAL + MODOS DE PILOTO + ALVO     -->
+    <!-- ================================================================= -->
+
+    <LinearLayout
+        android:id="@+id/panelCockpit"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="3dp"
+        android:background="@color/dark_card"
+        android:orientation="vertical"
+        android:padding="6dp"
+        app:layout_constraintBottom_toTopOf="@+id/tvDiagnostico"
+        app:layout_constraintEnd_toStartOf="@+id/panelLeme"
+        app:layout_constraintHorizontal_weight="0.37"
+        app:layout_constraintStart_toEndOf="@+id/panelVela"
+        app:layout_constraintTop_toBottomOf="@+id/topBar">
+
+        <com.example.controleveleiro.NavalCockpitView
+            android:id="@+id/cockpitView"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:layout_marginTop="2dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnModeManual"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="2dp"
+                android:layout_weight="1"
+                android:backgroundTint="@color/accent_blue"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="MANUAL"
+                android:textColor="@color/white"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnModeRumo"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="2dp"
+                android:layout_weight="1"
+                android:backgroundTint="@color/dark_card_elevated"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="🧭 RUMO"
+                android:textColor="@color/white"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnModeVento"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:backgroundTint="@color/dark_card_elevated"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="💨 VENTO"
+                android:textColor="@color/white"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:layout_marginTop="2dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnTgtM10"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="2dp"
+                android:layout_weight="1"
+                android:backgroundTint="@color/dark_card_elevated"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="-10°"
+                android:textColor="@color/white"
+                android:textSize="10sp" />
+
+            <Button
+                android:id="@+id/btnTgtM2"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="2dp"
+                android:layout_weight="1"
+                android:backgroundTint="@color/dark_card_elevated"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="-2°"
+                android:textColor="@color/white"
+                android:textSize="10sp" />
+
+            <Button
+                android:id="@+id/btnTgtLock"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="2dp"
+                android:layout_weight="1.8"
+                android:backgroundTint="@color/dark_card_elevated"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="ALVO: 000°"
+                android:textColor="@color/accent_cyan"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnTgtP2"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="2dp"
+                android:layout_weight="1"
+                android:backgroundTint="@color/dark_card_elevated"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="+2°"
+                android:textColor="@color/white"
+                android:textSize="10sp" />
+
+            <Button
+                android:id="@+id/btnTgtP10"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:backgroundTint="@color/dark_card_elevated"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="+10°"
+                android:textColor="@color/white"
+                android:textSize="10sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- ================================================================= -->
+    <!-- PAINEL DIREITO (0.34): LEME + MANOBRAS AUTO-TACK + TRIM + SLIDER  -->
     <!-- ================================================================= -->
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/panelLeme"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginStart="6dp"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="4dp"
+        android:layout_marginStart="4dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="3dp"
         android:background="@color/dark_card"
-        android:padding="10dp"
+        android:padding="6dp"
         app:layout_constraintBottom_toTopOf="@+id/tvDiagnostico"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_weight="0.62"
-        app:layout_constraintStart_toEndOf="@+id/panelVela"
-        app:layout_constraintTop_toBottomOf="@+id/btnConectar">
+        app:layout_constraintHorizontal_weight="0.34"
+        app:layout_constraintStart_toEndOf="@+id/panelCockpit"
+        app:layout_constraintTop_toBottomOf="@+id/topBar">
 
         <TextView
             android:id="@+id/labelLeme"
@@ -272,7 +537,7 @@
             android:layout_height="wrap_content"
             android:text="@string/label_leme"
             android:textColor="@color/status_green"
-            android:textSize="14sp"
+            android:textSize="12sp"
             android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -281,10 +546,10 @@
             android:id="@+id/tvLemeValue"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="6dp"
             android:text="0"
             android:textColor="@color/white"
-            android:textSize="18sp"
+            android:textSize="14sp"
             android:textStyle="bold"
             app:layout_constraintBaseline_toBaselineOf="@+id/labelLeme"
             app:layout_constraintStart_toEndOf="@+id/labelLeme" />
@@ -292,72 +557,110 @@
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/switchAutoCenter"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="32dp"
             android:checked="true"
             android:text="@string/label_auto_center"
             android:textColor="@color/white"
-            android:textSize="12sp"
+            android:textSize="10sp"
             app:layout_constraintBottom_toBottomOf="@+id/labelLeme"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@+id/labelLeme" />
 
         <LinearLayout
+            android:id="@+id/layoutAutoTack"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/labelLeme">
+
+            <Button
+                android:id="@+id/btnTackBB"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:backgroundTint="@color/dark_card_elevated"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="◀ BORDO BB"
+                android:textColor="@color/white"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnTackEB"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:backgroundTint="@color/dark_card_elevated"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="BORDO EB ▶"
+                android:textColor="@color/white"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/layoutTrimLeme"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="6dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/switchAutoCenter">
+            app:layout_constraintTop_toBottomOf="@+id/layoutAutoTack">
 
             <Button
                 android:id="@+id/btnTrimMenos"
-                android:layout_width="48dp"
-                android:layout_height="38dp"
+                android:layout_width="40dp"
+                android:layout_height="32dp"
                 android:backgroundTint="@color/dark_card_elevated"
                 android:minWidth="0dp"
                 android:padding="0dp"
                 android:text="◀ -"
                 android:textColor="@color/white"
-                android:textSize="13sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvTrimValue"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_marginEnd="12dp"
-                android:padding="4dp"
-                android:text="Trim: 0 (toque p/ zerar)"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:padding="2dp"
+                android:text="Trim: 0"
                 android:textColor="@color/text_secondary"
-                android:textSize="12sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
             <Button
                 android:id="@+id/btnTrimMais"
-                android:layout_width="48dp"
-                android:layout_height="38dp"
+                android:layout_width="40dp"
+                android:layout_height="32dp"
                 android:backgroundTint="@color/dark_card_elevated"
                 android:minWidth="0dp"
                 android:padding="0dp"
                 android:text="+ ▶"
                 android:textColor="@color/white"
-                android:textSize="13sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
         <SeekBar
             android:id="@+id/sbLeme"
             android:layout_width="0dp"
-            android:layout_height="84dp"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp"
+            android:layout_height="76dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
             android:max="255"
-            android:maxHeight="54dp"
-            android:minHeight="54dp"
+            android:maxHeight="48dp"
+            android:minHeight="48dp"
             android:progress="128"
             android:progressDrawable="@android:drawable/progress_horizontal"
             android:splitTrack="false"
@@ -365,7 +668,6 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/layoutTrimLeme" />
-
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <!-- ================================================================= -->
@@ -378,7 +680,7 @@
         android:layout_height="wrap_content"
         android:text="TX: 0 | Tel: 0 | Uplink: --/15 | Err: 0"
         android:textColor="@color/text_secondary"
-        android:textSize="11sp"
+        android:textSize="10sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />

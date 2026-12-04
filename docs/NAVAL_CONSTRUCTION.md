@@ -147,3 +147,17 @@ Como o volume interno do casco é **contínuo** entre a popa e a proa e os 2 com
 4. **Tubo da Madre do Leme (Popa já selada):**
    - **Não usar vaselina farmacêutica pura:** derrete entre 37 °C e 48 °C sob sol no convés escuro, escorre e rompe o selo.
    - **Solução definitiva:** Com a escotilha de estibordo aberta (escape de ar), injetar de forma retrógrada por baixo do casco **0,3 a 0,6 mL de Graxa de Silicone Dielétrica NLGI #2 ou Graxa Náutica com PTFE** (ponto de gota > 190 °C; tampão de 30 mm resiste a ~96 kPa / 9,8 m H₂O) usando seringa de 1–3 mL com cânula flexível plástica de cateter 20G/22G, girando o leme pelo app durante a injeção e instalando um micro anel O-ring / silicone na saída inferior do eixo como raspador.
+
+---
+
+## 10. Micro-Biruta Magnética Estanque "Sem Furo" (`AS5600`) na Proa
+
+Para medir o **vento aparente real (`AWA`)** sem adicionar peso no topo do mastro (55 cm) nem perfurar o convés de balsa:
+
+1. **Princípio Magnético Através do Convés (100% IP68):**
+   - O sensor **AS5600** (encoder magnético Hall sem contato de 12 bits) é colado **por dentro do casco**, na face inferior do teto do convés na proa (`x ≈ 2,5 cm` à vante do gancho do estai de proa, e a **≥ 15 cm de distância** do magnetômetro `QMC5883L` ou compensado via calibração harmônica de 360° no App).
+   - O campo magnético de um pequeno ímã diametral de neodímio atravessa os `~2 mm` de madeira balsa + epóxi sem perda angular mensurável, permitindo leitura contínua de `0..360°` com **zero furos no convés**.
+2. **Montagem Mecânica Externa (Baixo Atrito e Imune ao Adernamento):**
+   - **Pivô:** Micro-agulha ou pino de aço inox `0,8 mm` colado verticalmente sobre uma base rígida (PVC/epóxi) no convés da proa, encaixado em um tubinho capilar plástico/PTFE (carga de cotonete esticada ou tubo de caneta fino) com tampa superior fechada para apoiar a ponta da agulha com atrito mínimo.
+   - **Ímã Diametral (Obrigatório ser *diametralmente magnetizado*, 6 × 2 mm ou 8 × 2 mm):** Colado horizontalmente na base giratória da biruta, centrado exatamente sobre o eixo do chip AS5600. Use o diagnóstico ao vivo do App v4.0 (`IDEAL OK` vs `FRACO`/`FORTE`) antes da colagem definitiva do sensor interno.
+   - **Regra Crítica do Contrapeso Dianteiro (Equilíbrio no Pivô):** Como o barco aderna até `20°–25°` na orça, se a pá traseira da biruta (Tyvek/balsa leve) pesar mais atrás do pivô do que a ponta dianteira, a gravidade puxará a cauda para baixo quando o barco inclinar — falsificando a leitura do vento. **Balanceie a biruta com um micro-contrapeso na ponta dianteira (gota de solda/arame fino) até que ela fique perfeitamente horizontal apoiada na agulha mesmo inclinando o conjunto a 45°.**

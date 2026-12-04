@@ -1,36 +1,42 @@
-# Referência do Firmware - Veleiro RC (v15.0)
+# Referência do Firmware - Veleiro RC (v16.0)
 
 ## 1. Visão Geral do Firmware
-Este documento descreve o funcionamento do firmware **Veleiro.ino v15.0** para o micro-veleiro RC de 38 cm:
+Este documento descreve o funcionamento do firmware **Veleiro.ino v16.0** para o micro-veleiro RC de 38 cm:
 - **Plataforma:** Arduino Pro Mini / Nano (ATmega328P 16MHz)
-- **Comunicação:** HC-12 em 433 MHz via Hardware Serial (`D0`/`D1`) com protocolo half-duplex sincronizado
-- **Segurança Ativa:** Proteção contra bootloop de Watchdog na seção `.init3`, Watchdog Timer de 2s, timeout de recepção serial (50ms), pré-posicionamento de servos antes do `attach()` e failsafe automático de 5s
-- **Gestão de Bateria:** Amostragem contínua a cada 500ms (sem descarte de amostras), calibração fina de referência interna (`tensaoRefInterna`), média aparada de 5 amostras + filtro EMA ($\alpha = 0.30$)
+- **Comunicação:** HC-12 em 433 MHz via Hardware Serial (`D0`/`D1`) com protocolo half-duplex sincronizado v2.0 (`0xC4`/`0xC2`/`0xC3`) e retrocompatibilidade v1.0 (`0xC0`/`0xC1`)
+- **Barramento I2C Plug-and-Play (`A4`/`A5`):** Detecção automática no boot + reconexão a quente a cada 3 s para `MPU6050` (`0x68`/`0x69`), `QMC5883L` (`0x0D`) / `HMC5883L` (`0x1E`) e `AS5600` (`0x36`), com pull-ups internos de 5 V desligados e `Wire.setWireTimeout(3000, true)`
+- **Segurança Ativa:** Proteção contra bootloop de Watchdog na seção `.init3`, Watchdog Timer de 2 s, timeout serial (50 ms), pré-posicionamento de servos antes do `attach()`, `tabelaVela` em `PROGMEM` (poupando 256 bytes de SRAM) e failsafe de 5 s (Pairar Seguro ou Retorno DR opcional)
+- **Persistência EEPROM:** Estrutura `ConfigEEPROM` protegida por Magic `0x5636` e CRC8
 
-## 2. Dependências
+## 2. Dependências Nativas (Zero Bibliotecas Externas)
 - `Servo.h`
+- `Wire.h`
+- `EEPROM.h`
 - `math.h`
-- `avr/wdt.h`
-- `avr/io.h`
+- `avr/wdt.h`, `avr/io.h`, `avr/pgmspace.h`
 
-## 3. Melhorias Críticas da Versão v15.0 (Pós-Auditoria)
+## 3. Recursos Embarcados da Versão v16.0 (Nível 2 + Biruta AS5600)
 
-1. **Proteção `.init3` contra Bootloop de Watchdog:** Em bootloaders antigos do Arduino Nano (*Old Bootloader*), um reset do WDT deixava o bit `WDRF` e o WDT ligados com timeout de 15 ms, travando a placa em loop infinito. A rotina `get_mcusr()` na seção `.init3` lê e zera `MCUSR` e desabilita o WDT nos primeiros ciclos da CPU, registrando `resetPorWatchdog` para reporte na telemetria (`bit 2` de `statusHex`).
-2. **Eliminação do Tranco Inicial dos Servos:** A `tabelaVela[256]` e os ângulos seguros (`anguloFisicoLeme = 90`, `byteFisicoVela = 0`) são pré-carregados com `servo.write()` **antes** de `servo.attach()`, impedindo o pico inicial para 90° sem offset.
-3. **Centro Simétrico do Leme em `128`:** O cálculo inteiro arredondado mapeia `byteLeme = 128` exatamente para `90° + offSetLeme`.
-4. **Correção do Amostrador da Bateria:** Corrigido o desvio condicional que descartava 1 a cada 6 leituras, além de reduzir o intervalo para 500 ms (atualização completa da média aparada + EMA a cada 2,5 s) e adicionar `tensaoRefInterna = 1.100` para calibração com multímetro.
-5. **Telemetria Half-Duplex Sincronizada:** Ao receber o bit `0x02` no byte de flags do comando `0xC0`, o barco agenda o envio da telemetria `0xC1` para `+6 ms` (*turnaround*), respondendo na janela silenciosa aberta pelo App Android (0% de colisão RF), mantendo fallback autônomo de 5 s e separando o ciclo visual do *Navigator's Sweep* (`intervaloSweep = 5000 ms`).
+1. **Sensores & Fusão 3D:**
+   - `MPU6050` a `50 Hz`: calcula `rollDeg`, `pitchDeg` e taxa `gyroZDps`; estima a força do vento em nós via modelo VPP calibrado do casco de 38 cm.
+   - `QMC5883L`/`HMC5883L` a `20 Hz`: aplica calibração Hard/Soft-Iron, cancelamento harmônico da interferência magnética do ímã da biruta, compensação de inclinação 3D (`roll`/`pitch`) e fusão complementar circular com `gyroZ`.
+   - `AS5600` a `20 Hz`: lê o ângulo do vento aparente (`AWA`) através do convés sem furos e reporta o estado do ímã (`AUSENTE`, `IDEAL`, `FRACO`, `FORTE`).
+2. **Camadas Assistivas Contínuas:**
+   - **Auto-Gust:** Alivia a escota proporcionalmente quando `|rollDeg| > limiteGustDeg` (padrão `22°`, antes dos `24,0°` de imersão da escotilha) com recuperação suave.
+   - **Auto-Vela:** Posiciona a vela pela curva polar (`0..45°=240`, `90°=135`, `135°=65`, `180°=15`).
+3. **Modos Autônomos & Manobras:**
+   - **Heading Hold (`MODO_RUMO`) & Wind Hold (`MODO_VENTO`):** Controlador PD+I anti-windup no leme.
+   - **Auto-Tack:** Máquina de estados não-bloqueante em 3 estágios (~3,5 s) para cambada/jaibe coordenado.
+   - **Sequenciador de Missões Nível 2 (`MODO_MISSAO`):** Executa até 6 pernas cronometradas (`Rumo`, `Vento` ou `Pairar`) com suporte a `Loop` e cálculo contínuo de *Dead-Reckoning* para Failsafe RTH opcional.
 
 ## 4. Mapa de Pinos e Constantes Principais
 
-| Constante | Valor Padrão | Descrição |
+| Constante / Pino | Valor Padrão | Descrição |
 | :--- | :--- | :--- |
+| `A4` / `A5` | I2C `100 kHz` | Barramento compartilhado `MPU6050` + `QMC5883L` + `AS5600` |
 | `tensaoRefInterna` | `1.100` | Tensão real do bandgap interno (1.00–1.20V) calibrável com multímetro |
-| `intervaloBateria` | `500` ms | Amostragem ADC (janela de 5 amostras = 2,5 s) |
-| `atrasoTurnaroundMs` | `6` ms | Atraso após RX completo para resposta half-duplex limpa |
-| `intervaloPingFallback` | `5000` ms | Envio autônomo caso o app não solicite telemetria |
-| `intervaloSweep` | `5000` ms | Disparo da coreografia *Navigator's Sweep* |
+| `cfg.limiteGustDeg` | `22°` | Limiar de adernamento para alívio automático de rajada (EEPROM) |
+| `cfg.kpX10` / `cfg.kdX10` | `18` / `12` | Ganhos do piloto automático (`Kp = 1.8`, `Kd = 1.2`, EEPROM) |
 | `intervaloFailsafe` | `5000` ms | Tempo sem pacote válido para ativar segurança |
 | `intervaloPasso` | `12` ms | Período de interpolação dos servos |
-| `passoLeme` / `passoVela` | `2` / `1` | Velocidades desacopladas de atuação |
 | `offSetLeme` | `10` | Offset mecânico do centro do leme |

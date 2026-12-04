@@ -6,9 +6,11 @@
     <color name="dark_card">#FF1A2230</color>
     <color name="dark_card_elevated">#FF232E40</color>
     <color name="accent_blue">#FF2196F3</color>
+    <color name="accent_cyan">#FF00E5FF</color>
     <color name="emergency_red">#FFE53935</color>
     <color name="status_green">#FF4CAF50</color>
     <color name="status_yellow">#FFFFC107</color>
     <color name="status_orange">#FFFF9800</color>
     <color name="text_secondary">#FF90A4AE</color>
+    <color name="pill_off">#FF263238</color>
 </resources>

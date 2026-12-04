@@ -1,6 +1,7 @@
 package com.example.controleveleiro
 
 import android.animation.ValueAnimator
+import android.app.AlertDialog
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -19,18 +20,28 @@ import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import android.util.Log
 import android.view.HapticFeedbackConstants
+import android.view.View
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
+import android.widget.Button
+import android.widget.CheckBox
 import android.widget.SeekBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.example.controleveleiro.databinding.ActivityMainBinding
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.hoho.android.usbserial.driver.UsbSerialPort
 import com.hoho.android.usbserial.driver.UsbSerialProber
 import com.hoho.android.usbserial.util.SerialInputOutputManager
 import java.io.IOException
+import java.util.ArrayDeque
 import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
 
 class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, TextToSpeech.OnInitListener {
 
@@ -42,6 +53,7 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
     private var usbConnection: UsbDeviceConnection? = null
     private var usbIoManager: SerialInputOutputManager? = null
 
+    // Estado de pilotagem & assistência
     private var lemeValue = LEME_CENTER
     private var velaValue = 0
     private var trimLeme = 0
@@ -49,31 +61,72 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
     private var isLedOn = false
     private var isTtsEnabled = true
 
+    private var modoAtivo = ModoOperacao.MANUAL
+    private var autoVelaEnabled = false
+    private var autoGustEnabled = true
+    private var failsafeRthEnabled = false
+    private var targetAngleDeg = 0
+
+    // Parâmetros salvos e sincronizados com EEPROM do barco
+    private var twdManualDeg = 0
+    private var gustLimitDeg = 22
+    private var axisInvertMask = 0
+    private var kpX10 = 18
+    private var kdX10 = 12
+    private var offsetMagDeg = 0
+
+    // Telemetria mais recente
+    private var legacyV1Detected = false
+    private var latestTelV2: TelemetryV2? = null
+    private var activeRadarView: DeadReckoningRadarView? = null
+    private var activeRadarStatusTv: TextView? = null
+    private var activeDiagDetailTv: TextView? = null
+    private var lastDrUpdateMs = 0L
+
+    // Missão atual em edição
+    private var missionLegs = ArrayList<MissionLeg>()
+    private var missionLoop = false
+    private var missionLegDurSec = 30
+
+    // Estado de calibração 360 ativa no modal
+    private var magCalRunning = false
+    private var harmCalRunning = false
+
     private var lemeAnimator: ValueAnimator? = null
+
+    // Fila confiável de comandos 0xC2 por SeqId (1..15)
+    private data class PendingConfigCmd(
+        val seqId: Int,
+        val payload: ByteArray,
+        var retriesLeft: Int = 4,
+        var lastSentMs: Long = 0L
+    )
+    private val cfgQueue = ArrayDeque<PendingConfigCmd>()
+    private var nextSeqId = 1
 
     // Diagnóstico e Contadores
     private var txPacketCount = 0
     private var rxTelemetryCount = 0
     private var rxErrorCount = 0
-    private var rawBytesCount = 0
     private var lastUplinkQuality = -1
     private var wdtResetDetected = false
     private var failsafeDetected = false
 
-    // Controle temporal (20 Hz throttle + polling half-duplex sem colisão + watchdog RF)
+    // Controle temporal
     private var lastTxTimeMs = 0L
     private var nextAllowedTxTimeMs = 0L
     private var lastTelemetryPollTimeMs = 0L
     private var lastTelemetryRxTimeMs = 0L
     private var txThrottlePending = false
 
-    // Estados para evitar repetição excessiva de voz TTS
+    // TTS
     private var tts: TextToSpeech? = null
     private var ttsReady = false
-    private var lastBatAlertTier = 0 // 0=OK/Aguardando, 1=Alerta, 2=Crítico, 3=Perigo
+    private var lastBatAlertTier = 0
     private var rfLostAlerted = false
     private var lastRfLostSpeakMs = 0L
     private var wdtAlerted = false
+    private var lastGustSpeakMs = 0L
 
     private val rxBuffer = ArrayList<Byte>()
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -85,6 +138,7 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
 
     private val periodicSendRunnable = object : Runnable {
         override fun run() {
+            processarFilaConfig()
             solicitarEnvioComando(imediato = false)
             mainHandler.postDelayed(this, PERIODIC_TX_INTERVAL_MS)
         }
@@ -120,11 +174,8 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
 
     private val usbAttachReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (UsbManager.ACTION_USB_DEVICE_ATTACHED == intent.action) {
-                Log.d(TAG, "Dispositivo USB conectado ao celular.")
-                if (serialPort == null) {
-                    connectToDevice()
-                }
+            if (UsbManager.ACTION_USB_DEVICE_ATTACHED == intent.action && serialPort == null) {
+                connectToDevice()
             }
         }
     }
@@ -140,7 +191,6 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
                 }
                 device?.let {
                     if (serialPort != null && serialPort?.device?.deviceId == it.deviceId) {
-                        Log.d(TAG, "Dispositivo USB desconectado.")
                         disconnect()
                     }
                 }
@@ -159,6 +209,15 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
         trimLeme = prefs.getInt(KEY_TRIM_LEME, 0).coerceIn(-TRIM_MAX, TRIM_MAX)
         autoCenterEnabled = prefs.getBoolean(KEY_AUTO_CENTER, true)
         isTtsEnabled = prefs.getBoolean(KEY_TTS_ENABLED, true)
+        twdManualDeg = prefs.getInt(KEY_TWD, 0).coerceIn(0, 359)
+        gustLimitDeg = prefs.getInt(KEY_GUST_LIMIT, 22).coerceIn(12, 35)
+        axisInvertMask = prefs.getInt(KEY_AXIS_MASK, 0)
+        kpX10 = prefs.getInt(KEY_KP_X10, 18).coerceIn(5, 80)
+        kdX10 = prefs.getInt(KEY_KD_X10, 12).coerceIn(0, 60)
+        offsetMagDeg = prefs.getInt(KEY_OFFSET_MAG, 0).coerceIn(-180, 180)
+        failsafeRthEnabled = prefs.getBoolean(KEY_FS_RTH, false)
+        autoGustEnabled = prefs.getBoolean(KEY_AUTO_GUST, true)
+        missionLegs.addAll(VeleiroProtocol.presetPatrulhaTraves(missionLegDurSec))
 
         usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
         tts = TextToSpeech(this, this)
@@ -239,12 +298,83 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
             acionarEmergencia()
         }
 
-        // Presets Táticos de Vela
+        binding.content.btnMissoes.setOnClickListener {
+            triggerHaptic()
+            abrirDialogMissoes()
+        }
+
+        binding.content.btnCalibrar.setOnClickListener {
+            triggerHaptic()
+            abrirDialogCalibracao()
+        }
+
+        // Assistências de Vela
+        binding.content.switchAutoVela.isChecked = autoVelaEnabled
+        binding.content.switchAutoVela.setOnCheckedChangeListener { _, isChecked ->
+            triggerHaptic()
+            autoVelaEnabled = isChecked
+            solicitarEnvioComando(imediato = true)
+            if (isChecked) falarAlerta("Vela automática ativada")
+        }
+
+        binding.content.switchAutoGust.isChecked = autoGustEnabled
+        binding.content.switchAutoGust.setOnCheckedChangeListener { _, isChecked ->
+            triggerHaptic()
+            autoGustEnabled = isChecked
+            prefs.edit().putBoolean(KEY_AUTO_GUST, isChecked).apply()
+            solicitarEnvioComando(imediato = true)
+        }
+
         binding.content.btnPresetOrca.setOnClickListener { aplicarPresetVela(PRESET_ORCA, "Orça") }
         binding.content.btnPresetTraves.setOnClickListener { aplicarPresetVela(PRESET_TRAVES, "Través") }
         binding.content.btnPresetPopa.setOnClickListener { aplicarPresetVela(PRESET_POPA, "Popa") }
 
-        // Auto-Centro Chaveável e Trim Digital Fino do Leme
+        // Modos do Cockpit Central
+        binding.content.btnModeManual.setOnClickListener {
+            triggerHaptic()
+            selecionarModo(ModoOperacao.MANUAL)
+        }
+        binding.content.btnModeRumo.setOnClickListener {
+            triggerHaptic()
+            selecionarModo(ModoOperacao.RUMO)
+        }
+        binding.content.btnModeVento.setOnClickListener {
+            triggerHaptic()
+            selecionarModo(ModoOperacao.VENTO)
+        }
+
+        binding.content.btnTgtM10.setOnClickListener { ajustarAlvo(-10) }
+        binding.content.btnTgtM2.setOnClickListener { ajustarAlvo(-2) }
+        binding.content.btnTgtP2.setOnClickListener { ajustarAlvo(+2) }
+        binding.content.btnTgtP10.setOnClickListener { ajustarAlvo(+10) }
+        binding.content.btnTgtLock.setOnClickListener {
+            triggerHaptic()
+            val t = latestTelV2
+            if (t != null) {
+                if (modoAtivo == ModoOperacao.VENTO) {
+                    targetAngleDeg = t.awaDeg
+                } else {
+                    targetAngleDeg = t.headingDeg.roundToInt() % 360
+                }
+                atualizarUiModos()
+                solicitarEnvioComando(imediato = true)
+                Toast.makeText(this, "Alvo travado em ${targetAngleDeg}°", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        // Manobras Auto-Tack (1-toque)
+        binding.content.btnTackBB.setOnClickListener {
+            triggerHaptic()
+            enfileirarConfigV2(VeleiroProtocol.SUBCMD_AUTO_TACK, 1, 90, 0, 0)
+            falarAlerta("Cambada a bombordo")
+        }
+        binding.content.btnTackEB.setOnClickListener {
+            triggerHaptic()
+            enfileirarConfigV2(VeleiroProtocol.SUBCMD_AUTO_TACK, 2, 90, 0, 0)
+            falarAlerta("Cambada a estibordo")
+        }
+
+        // Auto-Centro & Trim Leme
         binding.content.switchAutoCenter.isChecked = autoCenterEnabled
         binding.content.switchAutoCenter.setOnCheckedChangeListener { _, isChecked ->
             triggerHaptic()
@@ -265,7 +395,7 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
             solicitarEnvioComando(imediato = true)
         }
 
-        // Slider do Leme (0..255, centro exato em 128)
+        // Slider do Leme (com Override Manual Instantâneo)
         binding.content.sbLeme.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             private var lastCenterHaptic = false
 
@@ -273,7 +403,7 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
                 lemeValue = progress
                 binding.content.tvLemeValue.text = (lemeValue - LEME_CENTER).toString()
 
-                if (kotlin.math.abs(lemeValue - LEME_CENTER) <= 3) {
+                if (abs(lemeValue - LEME_CENTER) <= 3) {
                     if (!lastCenterHaptic) {
                         triggerHaptic()
                         lastCenterHaptic = true
@@ -282,11 +412,24 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
                     lastCenterHaptic = false
                 }
 
-                if (fromUser) solicitarEnvioComando(imediato = false)
+                if (fromUser) {
+                    if (modoAtivo != ModoOperacao.MANUAL) {
+                        modoAtivo = ModoOperacao.MANUAL
+                        atualizarUiModos()
+                        falarAlerta("Controle manual")
+                    }
+                    solicitarEnvioComando(imediato = false)
+                }
             }
 
             override fun onStartTrackingTouch(seekBar: SeekBar?) {
                 lemeAnimator?.cancel()
+                if (modoAtivo != ModoOperacao.MANUAL) {
+                    modoAtivo = ModoOperacao.MANUAL
+                    atualizarUiModos()
+                    falarAlerta("Controle manual")
+                    solicitarEnvioComando(imediato = true)
+                }
             }
 
             override fun onStopTrackingTouch(seekBar: SeekBar?) {
@@ -298,12 +441,18 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
             }
         })
 
-        // Slider da Vela (0..255)
+        // Slider da Vela (desativa Auto-Vela ao arrastar manualmente)
         binding.content.sbVela.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 velaValue = progress
                 atualizarTextoVela()
-                if (fromUser) solicitarEnvioComando(imediato = false)
+                if (fromUser) {
+                    if (autoVelaEnabled) {
+                        autoVelaEnabled = false
+                        binding.content.switchAutoVela.isChecked = false
+                    }
+                    solicitarEnvioComando(imediato = false)
+                }
             }
 
             override fun onStartTrackingTouch(seekBar: SeekBar?) {}
@@ -320,8 +469,114 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
         binding.content.sbVela.progress = velaValue
         atualizarTextoVela()
         binding.content.switchLeds.isChecked = isLedOn
+        atualizarUiModos()
+        atualizarPillsSensores(null)
         atualizarMonitorLinkRf()
         atualizarDiagnostico()
+    }
+
+    private fun selecionarModo(novo: ModoOperacao) {
+        if (legacyV1Detected && novo != ModoOperacao.MANUAL) {
+            Toast.makeText(this, "Firmware v15.0 detectado — atualize o Arduino p/ v16.0!", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val t = latestTelV2
+        if (novo == ModoOperacao.RUMO && t != null) {
+            targetAngleDeg = t.headingDeg.roundToInt() % 360
+        } else if (novo == ModoOperacao.VENTO && t != null) {
+            targetAngleDeg = t.awaDeg
+        }
+        modoAtivo = novo
+        atualizarUiModos()
+        solicitarEnvioComando(imediato = true)
+        when (novo) {
+            ModoOperacao.MANUAL -> falarAlerta("Modo manual")
+            ModoOperacao.RUMO -> falarAlerta("Piloto de rumo, ${targetAngleDeg} graus")
+            ModoOperacao.VENTO -> falarAlerta("Piloto de vento")
+            ModoOperacao.MISSAO -> falarAlerta("Missão autônoma iniciada")
+        }
+    }
+
+    private fun ajustarAlvo(delta: Int) {
+        triggerHaptic()
+        if (modoAtivo == ModoOperacao.MANUAL) {
+            selecionarModo(ModoOperacao.RUMO)
+        }
+        targetAngleDeg = if (modoAtivo == ModoOperacao.VENTO) {
+            VeleiroProtocol.wrap180((targetAngleDeg + delta).toFloat()).roundToInt()
+        } else {
+            VeleiroProtocol.wrap360((targetAngleDeg + delta).toFloat()).roundToInt() % 360
+        }
+        atualizarUiModos()
+        solicitarEnvioComando(imediato = true)
+    }
+
+    private fun atualizarUiModos() {
+        val activeColor = ContextCompat.getColor(this, R.color.accent_blue)
+        val idleColor = ContextCompat.getColor(this, R.color.dark_card_elevated)
+        val missionColor = ContextCompat.getColor(this, R.color.status_green)
+
+        binding.content.btnModeManual.setBackgroundColor(if (modoAtivo == ModoOperacao.MANUAL) activeColor else idleColor)
+        binding.content.btnModeRumo.setBackgroundColor(if (modoAtivo == ModoOperacao.RUMO) activeColor else idleColor)
+        binding.content.btnModeVento.setBackgroundColor(if (modoAtivo == ModoOperacao.VENTO) activeColor else idleColor)
+        binding.content.btnMissoes.setBackgroundColor(if (modoAtivo == ModoOperacao.MISSAO) missionColor else idleColor)
+
+        val alvoText = when (modoAtivo) {
+            ModoOperacao.RUMO -> String.format("RUMO: %03d°", VeleiroProtocol.wrap360(targetAngleDeg.toFloat()).roundToInt() % 360)
+            ModoOperacao.VENTO -> "VENTO: ${if (targetAngleDeg >= 0) "+" else ""}${targetAngleDeg}°"
+            ModoOperacao.MISSAO -> {
+                val p = latestTelV2?.pernaAtiva ?: 0
+                if (p in 1..6) "MISSÃO P$p" else "MISSÃO"
+            }
+            ModoOperacao.MANUAL -> "TRAVAR PROA"
+        }
+        binding.content.btnTgtLock.text = alvoText
+        binding.content.cockpitView.modoOperacao = modoAtivo
+        binding.content.cockpitView.targetAngleDeg = targetAngleDeg
+        binding.content.cockpitView.twdDeg = twdManualDeg.toFloat()
+    }
+
+    private fun atualizarPillsSensores(t: TelemetryV2?) {
+        val green = ContextCompat.getColor(this, R.color.status_green)
+        val amber = ContextCompat.getColor(this, R.color.status_yellow)
+        val red = ContextCompat.getColor(this, R.color.emergency_red)
+        val off = ContextCompat.getColor(this, R.color.pill_off)
+        val white = Color.WHITE
+        val gray = ContextCompat.getColor(this, R.color.text_secondary)
+
+        if (t == null) {
+            binding.content.pillImu.setBackgroundColor(off)
+            binding.content.pillImu.setTextColor(gray)
+            binding.content.pillMag.setBackgroundColor(off)
+            binding.content.pillMag.setTextColor(gray)
+            binding.content.pillVento.setBackgroundColor(off)
+            binding.content.pillVento.setTextColor(gray)
+            binding.content.tvGustBadge.visibility = View.GONE
+            return
+        }
+
+        binding.content.pillImu.setBackgroundColor(if (t.mpuOnline) green else off)
+        binding.content.pillImu.setTextColor(if (t.mpuOnline) white else gray)
+
+        binding.content.pillMag.setBackgroundColor(
+            when {
+                t.pernaAtiva == 15 -> amber
+                t.compassOnline -> green
+                else -> off
+            }
+        )
+        binding.content.pillMag.setTextColor(if (t.compassOnline || t.pernaAtiva == 15) white else gray)
+
+        val ventoColor = when {
+            !t.as5600Online -> off
+            t.magnetState == MagnetState.IDEAL -> green
+            t.magnetState == MagnetState.AUSENTE -> red
+            else -> amber
+        }
+        binding.content.pillVento.setBackgroundColor(ventoColor)
+        binding.content.pillVento.setTextColor(if (t.as5600Online) white else gray)
+
+        binding.content.tvGustBadge.visibility = if (t.gustAliviando) View.VISIBLE else View.GONE
     }
 
     private fun atualizarBotaoTts() {
@@ -335,7 +590,7 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
 
     private fun atualizarTextoTrim() {
         val sinal = if (trimLeme > 0) "+$trimLeme" else trimLeme.toString()
-        binding.content.tvTrimValue.text = "Trim: $sinal (zerar)"
+        binding.content.tvTrimValue.text = "Trim: $sinal"
     }
 
     private fun ajustarTrim(delta: Int) {
@@ -348,6 +603,8 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
 
     private fun aplicarPresetVela(valor: Int, nome: String) {
         triggerHaptic()
+        autoVelaEnabled = false
+        binding.content.switchAutoVela.isChecked = false
         velaValue = valor.coerceIn(0, 255)
         binding.content.sbVela.progress = velaValue
         atualizarTextoVela()
@@ -357,15 +614,20 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
 
     private fun acionarEmergencia() {
         lemeAnimator?.cancel()
+        modoAtivo = ModoOperacao.MANUAL
+        autoVelaEnabled = false
+        binding.content.switchAutoVela.isChecked = false
         lemeValue = LEME_CENTER
         velaValue = 0
         binding.content.sbLeme.progress = LEME_CENTER
         binding.content.sbVela.progress = 0
         binding.content.tvLemeValue.text = "0"
         atualizarTextoVela()
+        atualizarUiModos()
+        enfileirarConfigV2(VeleiroProtocol.SUBCMD_MISSION_CTRL, 0, 0, 0, 0)
         solicitarEnvioComando(imediato = true)
         falarAlerta("Emergência acionada")
-        Toast.makeText(this, "EMERGÊNCIA: Leme ao centro e velas soltas!", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "EMERGÊNCIA: Modo manual, leme ao centro e velas soltas!", Toast.LENGTH_SHORT).show()
     }
 
     private fun retornarLemeAoCentro() {
@@ -391,13 +653,382 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
         binding.root.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
     }
 
+    // =========================================================================
+    // DIÁLOGOS: MISSÕES NÍVEL 2 + RADAR DR  e  CALIBRAÇÃO + VENTO + PID
+    // =========================================================================
+    private fun abrirDialogMissoes() {
+        val view = layoutInflater.inflate(R.layout.dialog_missions, null)
+        val radar = view.findViewById<DeadReckoningRadarView>(R.id.radarView)
+        val tvRadarStatus = view.findViewById<TextView>(R.id.tvRadarStatus)
+        val btnResetDr = view.findViewById<Button>(R.id.btnResetDrOrigin)
+        val btnPatrulha = view.findViewById<Button>(R.id.btnPresetPatrulha)
+        val btnBarla = view.findViewById<Button>(R.id.btnPresetBarlaSota)
+        val btnTri = view.findViewById<Button>(R.id.btnPresetTriangulo)
+        val tvDur = view.findViewById<TextView>(R.id.tvLegDurLabel)
+        val sbDur = view.findViewById<SeekBar>(R.id.sbLegDur)
+        val swLoop = view.findViewById<MaterialSwitch>(R.id.switchMissionLoop)
+        val swFsRth = view.findViewById<MaterialSwitch>(R.id.switchFailsafeRth)
+        val tvSummary = view.findViewById<TextView>(R.id.tvMissionSummary)
+        val btnAddLeg = view.findViewById<Button>(R.id.btnAddCustomLeg)
+        val btnClear = view.findViewById<Button>(R.id.btnClearLegs)
+        val btnStart = view.findViewById<Button>(R.id.btnStartMission)
+        val btnAbort = view.findViewById<Button>(R.id.btnAbortMission)
+
+        activeRadarView = radar
+        activeRadarStatusTv = tvRadarStatus
+        radar.resetOrigin()
+
+        fun refreshSummary() {
+            if (missionLegs.isEmpty()) {
+                tvSummary.text = "(Nenhuma perna configurada — toque em um preset acima)"
+                return
+            }
+            tvSummary.text = missionLegs.mapIndexed { idx, leg ->
+                val tStr = when (leg.tipo) {
+                    1 -> "Vento ${if (leg.angulo >= 0) "+" else ""}${leg.angulo}°"
+                    2 -> "Pairar"
+                    else -> "Rumo ${leg.angulo}°"
+                }
+                "${idx + 1}) $tStr • ${leg.duracaoSeg}s"
+            }.joinToString("\n")
+        }
+
+        sbDur.progress = missionLegDurSec.coerceIn(10, 120)
+        tvDur.text = "Tempo/Perna: ${sbDur.progress}s"
+        sbDur.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                missionLegDurSec = p.coerceAtLeast(5)
+                tvDur.text = "Tempo/Perna: ${missionLegDurSec}s"
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+
+        swLoop.isChecked = missionLoop
+        swLoop.setOnCheckedChangeListener { _, chk -> missionLoop = chk }
+
+        swFsRth.isChecked = failsafeRthEnabled
+        swFsRth.setOnCheckedChangeListener { _, chk ->
+            failsafeRthEnabled = chk
+            prefs.edit().putBoolean(KEY_FS_RTH, chk).apply()
+            solicitarEnvioComando(imediato = true)
+        }
+
+        btnResetDr.setOnClickListener {
+            radar.resetOrigin()
+            enfileirarConfigV2(VeleiroProtocol.SUBCMD_MISSION_CTRL, 3, 0, 0, 0)
+        }
+
+        btnPatrulha.setOnClickListener {
+            missionLegs.clear()
+            missionLegs.addAll(VeleiroProtocol.presetPatrulhaTraves(missionLegDurSec))
+            refreshSummary()
+        }
+        btnBarla.setOnClickListener {
+            missionLegs.clear()
+            missionLegs.addAll(VeleiroProtocol.presetBarlaSota(missionLegDurSec))
+            refreshSummary()
+        }
+        btnTri.setOnClickListener {
+            missionLegs.clear()
+            missionLegs.addAll(VeleiroProtocol.presetTriangulo(missionLegDurSec))
+            refreshSummary()
+        }
+
+        btnAddLeg.setOnClickListener {
+            if (missionLegs.size >= 6) {
+                Toast.makeText(this, "Máximo de 6 pernas por missão", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            val tipo = if (modoAtivo == ModoOperacao.VENTO) 1 else 0
+            val ang = if (tipo == 1) {
+                latestTelV2?.awaDeg ?: targetAngleDeg
+            } else {
+                (latestTelV2?.headingDeg?.roundToInt() ?: targetAngleDeg) % 360
+            }
+            missionLegs.add(MissionLeg(tipo, ang, missionLegDurSec))
+            refreshSummary()
+        }
+
+        btnClear.setOnClickListener {
+            missionLegs.clear()
+            refreshSummary()
+        }
+
+        refreshSummary()
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("🎯 Missões Autônomas Nível 2 & Radar")
+            .setView(view)
+            .setNegativeButton("Fechar", null)
+            .create()
+
+        dialog.setOnDismissListener {
+            activeRadarView = null
+            activeRadarStatusTv = null
+        }
+
+        btnStart.setOnClickListener {
+            if (missionLegs.isEmpty()) {
+                Toast.makeText(this, "Escolha um preset ou adicione pernas!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            val total = missionLegs.size.coerceAtMost(6)
+            for (i in 0 until total) {
+                val seq = allocSeqId()
+                val pkt = VeleiroProtocol.buildLegUploadV2(i, total, missionLegs[i], seq)
+                cfgQueue.addLast(PendingConfigCmd(seq, pkt))
+            }
+            enfileirarConfigV2(VeleiroProtocol.SUBCMD_MISSION_CTRL, 1, if (missionLoop) 1 else 0, 0, 0)
+            modoAtivo = ModoOperacao.MISSAO
+            atualizarUiModos()
+            processarFilaConfig()
+            falarAlerta("Missão enviada com $total pernas")
+            dialog.dismiss()
+        }
+
+        btnAbort.setOnClickListener {
+            enfileirarConfigV2(VeleiroProtocol.SUBCMD_MISSION_CTRL, 0, 0, 0, 0)
+            modoAtivo = ModoOperacao.MANUAL
+            atualizarUiModos()
+            solicitarEnvioComando(imediato = true)
+            falarAlerta("Missão abortada")
+        }
+
+        dialog.show()
+    }
+
+    private fun abrirDialogCalibracao() {
+        val view = layoutInflater.inflate(R.layout.dialog_calibration, null)
+        val tvDiag = view.findViewById<TextView>(R.id.tvSensorDiagDetail)
+        val tvTwd = view.findViewById<TextView>(R.id.tvTwdLabel)
+        val sbTwd = view.findViewById<SeekBar>(R.id.sbTwdManual)
+        val btnSetTwdHdg = view.findViewById<Button>(R.id.btnSetTwdFromHeading)
+        val tvGust = view.findViewById<TextView>(R.id.tvGustLimitLabel)
+        val sbGust = view.findViewById<SeekBar>(R.id.sbGustLimit)
+        val btnCalImu = view.findViewById<Button>(R.id.btnCalImuZero)
+        val btnCalBiruta = view.findViewById<Button>(R.id.btnCalBirutaZero)
+        val btnReset = view.findViewById<Button>(R.id.btnCalResetFactory)
+        val btnMagCal = view.findViewById<Button>(R.id.btnMagCalToggle)
+        val btnHarmCal = view.findViewById<Button>(R.id.btnHarmCalToggle)
+        val cbInvLeme = view.findViewById<CheckBox>(R.id.cbInvLeme)
+        val cbInvRoll = view.findViewById<CheckBox>(R.id.cbInvRoll)
+        val cbInvGyro = view.findViewById<CheckBox>(R.id.cbInvGyro)
+        val cbInvBiruta = view.findViewById<CheckBox>(R.id.cbInvBiruta)
+        val cbSwapImu = view.findViewById<CheckBox>(R.id.cbSwapImuXY)
+        val tvPid = view.findViewById<TextView>(R.id.tvPidLabel)
+        val sbKp = view.findViewById<SeekBar>(R.id.sbKp)
+        val sbKd = view.findViewById<SeekBar>(R.id.sbKd)
+        val btnSalvar = view.findViewById<Button>(R.id.btnAplicarConfig)
+
+        activeDiagDetailTv = tvDiag
+        atualizarTextoDiagModal(latestTelV2)
+
+        sbTwd.progress = twdManualDeg
+        tvTwd.text = String.format("Vento Real (TWD): %03d°", twdManualDeg)
+        sbTwd.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                twdManualDeg = p
+                tvTwd.text = String.format("Vento Real (TWD): %03d°", twdManualDeg)
+                binding.content.cockpitView.twdDeg = twdManualDeg.toFloat()
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+
+        btnSetTwdHdg.setOnClickListener {
+            val h = latestTelV2?.headingDeg?.roundToInt()?.rem(360) ?: twdManualDeg
+            twdManualDeg = h
+            sbTwd.progress = h
+            tvTwd.text = String.format("Vento Real (TWD): %03d°", h)
+            binding.content.cockpitView.twdDeg = h.toFloat()
+            Toast.makeText(this, "Vento gravado na proa atual ($h°)", Toast.LENGTH_SHORT).show()
+        }
+
+        sbGust.progress = (gustLimitDeg - 12).coerceIn(0, 23)
+        tvGust.text = "Limite Anti-Rajada: ${gustLimitDeg}°"
+        sbGust.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                gustLimitDeg = 12 + p
+                tvGust.text = "Limite Anti-Rajada: ${gustLimitDeg}°"
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+
+        cbInvLeme.isChecked = (axisInvertMask and 0x01) != 0
+        cbInvRoll.isChecked = (axisInvertMask and 0x02) != 0
+        cbInvGyro.isChecked = (axisInvertMask and 0x04) != 0
+        cbInvBiruta.isChecked = (axisInvertMask and 0x08) != 0
+        cbSwapImu.isChecked = (axisInvertMask and 0x10) != 0
+
+        sbKp.progress = (kpX10 - 5).coerceIn(0, 75)
+        sbKd.progress = kdX10.coerceIn(0, 60)
+        fun updatePidTxt() {
+            tvPid.text = String.format(Locale.US, "Kp: %.1f | Kd: %.1f", kpX10 / 10f, kdX10 / 10f)
+        }
+        updatePidTxt()
+
+        sbKp.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) { kpX10 = 5 + p; updatePidTxt() }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+        sbKd.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) { kdX10 = p; updatePidTxt() }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+
+        btnCalImu.setOnClickListener {
+            enfileirarConfigV2(VeleiroProtocol.SUBCMD_CAL_INSTANT, 1, 0, 0, 0)
+            Toast.makeText(this, "Nível zero da IMU gravado!", Toast.LENGTH_SHORT).show()
+        }
+        btnCalBiruta.setOnClickListener {
+            enfileirarConfigV2(VeleiroProtocol.SUBCMD_CAL_INSTANT, 2, 0, 0, 0)
+            Toast.makeText(this, "Proa zero da Biruta gravada!", Toast.LENGTH_SHORT).show()
+        }
+        btnReset.setOnClickListener {
+            enfileirarConfigV2(VeleiroProtocol.SUBCMD_CAL_INSTANT, 4, 0, 0, 0)
+            Toast.makeText(this, "Calibrações resetadas para fábrica", Toast.LENGTH_SHORT).show()
+        }
+
+        btnMagCal.text = if (magCalRunning) "Salvar Bússola 360°" else "Iniciar Bússola 360°"
+        btnMagCal.setOnClickListener {
+            if (!magCalRunning) {
+                magCalRunning = true
+                enfileirarConfigV2(VeleiroProtocol.SUBCMD_CAL_MAG, 1, 0, 0, 0)
+                btnMagCal.text = "Salvar Bússola 360°"
+                Toast.makeText(this, "Gire o barco em 360° nos 3 eixos por 10s e clique em Salvar", Toast.LENGTH_LONG).show()
+            } else {
+                magCalRunning = false
+                enfileirarConfigV2(VeleiroProtocol.SUBCMD_CAL_MAG, 2, 0, 0, 0)
+                btnMagCal.text = "Iniciar Bússola 360°"
+                Toast.makeText(this, "Calibração magnética salva na EEPROM!", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        btnHarmCal.text = if (harmCalRunning) "Salvar Harmônica Biruta" else "Iniciar Harmônica Biruta 360°"
+        btnHarmCal.setOnClickListener {
+            if (!harmCalRunning) {
+                harmCalRunning = true
+                enfileirarConfigV2(VeleiroProtocol.SUBCMD_CAL_MAG, 3, 0, 0, 0)
+                btnHarmCal.text = "Salvar Harmônica Biruta"
+                Toast.makeText(this, "Com o barco parado, gire apenas a biruta 360° devagar e clique em Salvar", Toast.LENGTH_LONG).show()
+            } else {
+                harmCalRunning = false
+                enfileirarConfigV2(VeleiroProtocol.SUBCMD_CAL_MAG, 4, 0, 0, 0)
+                btnHarmCal.text = "Iniciar Harmônica Biruta 360°"
+                Toast.makeText(this, "Compensação do ímã da biruta salva!", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        btnSalvar.setOnClickListener {
+            var mask = 0
+            if (cbInvLeme.isChecked) mask = mask or 0x01
+            if (cbInvRoll.isChecked) mask = mask or 0x02
+            if (cbInvGyro.isChecked) mask = mask or 0x04
+            if (cbInvBiruta.isChecked) mask = mask or 0x08
+            if (cbSwapImu.isChecked) mask = mask or 0x10
+            axisInvertMask = mask
+
+            prefs.edit()
+                .putInt(KEY_TWD, twdManualDeg)
+                .putInt(KEY_GUST_LIMIT, gustLimitDeg)
+                .putInt(KEY_AXIS_MASK, axisInvertMask)
+                .putInt(KEY_KP_X10, kpX10)
+                .putInt(KEY_KD_X10, kdX10)
+                .apply()
+
+            enfileirarConfigV2(
+                VeleiroProtocol.SUBCMD_WIND_AXIS,
+                twdManualDeg and 0xFF,
+                (twdManualDeg shr 8) and 0xFF,
+                gustLimitDeg,
+                axisInvertMask
+            )
+            enfileirarConfigV2(
+                VeleiroProtocol.SUBCMD_PID_NORTH,
+                kpX10,
+                kdX10,
+                offsetMagDeg and 0xFF,
+                (offsetMagDeg shr 8) and 0xFF
+            )
+            Toast.makeText(this, "Configurações enviadas para EEPROM do barco!", Toast.LENGTH_SHORT).show()
+        }
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("🧭 Calibração, Sensores & Vento")
+            .setView(view)
+            .setNegativeButton("Fechar", null)
+            .create()
+
+        dialog.setOnDismissListener { activeDiagDetailTv = null }
+        dialog.show()
+    }
+
+    private fun atualizarTextoDiagModal(t: TelemetryV2?) {
+        val tv = activeDiagDetailTv ?: return
+        if (t == null) {
+            tv.text = "Aguardando telemetria v2.0 (0xC3) do veleiro..."
+            return
+        }
+        val imuS = if (t.mpuOnline) "OK" else "OFF"
+        val magS = if (t.compassOnline) "OK" else "OFF"
+        val asS = if (t.as5600Online) "OK" else "OFF"
+        tv.text = String.format(
+            Locale.US,
+            "IMU: %s | MAG: %s | AS5600: %s | Ímã: %s\nRumo: %.1f° | Roll: %.1f° | Pitch: %.1f° | AWA: %d°",
+            imuS, magS, asS, t.magnetState.label, t.headingDeg, t.rollDeg, t.pitchDeg, t.awaDeg
+        )
+    }
+
+    // =========================================================================
+    // FILA CONFIÁVEL 0xC2 & SERIAL USB OTG
+    // =========================================================================
+    private fun allocSeqId(): Int {
+        val s = nextSeqId
+        nextSeqId = if (nextSeqId >= 15) 1 else nextSeqId + 1
+        return s
+    }
+
+    private fun enfileirarConfigV2(subCmd: Int, p0: Int, p1: Int, p2: Int, p3: Int) {
+        if (serialPort == null) return
+        val seq = allocSeqId()
+        val pkt = VeleiroProtocol.buildConfigV2(subCmd, p0, p1, p2, p3, seq)
+        cfgQueue.addLast(PendingConfigCmd(seq, pkt))
+        processarFilaConfig()
+    }
+
+    private fun processarFilaConfig() {
+        val port = serialPort ?: return
+        val head = cfgQueue.firstOrNull() ?: return
+        val now = SystemClock.elapsedRealtime()
+        if (now < nextAllowedTxTimeMs) return
+        if (head.lastSentMs == 0L || (now - head.lastSentMs) >= 350L) {
+            if (head.retriesLeft <= 0) {
+                cfgQueue.removeFirst()
+                return
+            }
+            try {
+                port.write(head.payload, 50)
+                head.lastSentMs = now
+                head.retriesLeft--
+                lastTxTimeMs = now
+                nextAllowedTxTimeMs = now + HALF_DUPLEX_GUARD_MS
+                txPacketCount++
+            } catch (e: IOException) {
+                Log.e(TAG, "Erro ao enviar config 0xC2", e)
+            }
+        }
+    }
+
     private fun connectToDevice() {
         val availableDrivers = UsbSerialProber.getDefaultProber().findAllDrivers(usbManager)
         if (availableDrivers.isEmpty()) {
             atualizarMonitorLinkRf()
             return
         }
-
         val driver = availableDrivers[0]
         val device = driver.device
 
@@ -413,12 +1044,7 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
             serialPort = driver.ports[0].apply {
                 open(usbConnection)
                 setParameters(9600, 8, UsbSerialPort.STOPBITS_1, UsbSerialPort.PARITY_NONE)
-                try {
-                    dtr = true
-                    rts = true
-                } catch (e: Exception) {
-                    Log.w(TAG, "Aviso ao definir DTR/RTS: ${e.message}")
-                }
+                try { dtr = true; rts = true } catch (_: Exception) {}
             }
 
             usbIoManager = SerialInputOutputManager(serialPort, this).apply {
@@ -429,6 +1055,7 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
             lastTelemetryRxTimeMs = 0L
             lastTelemetryPollTimeMs = 0L
             rfLostAlerted = false
+            legacyV1Detected = false
             atualizarMonitorLinkRf()
             solicitarEnvioComando(imediato = true)
             Toast.makeText(this, "USB conectado! Aguardando sinal do veleiro...", Toast.LENGTH_SHORT).show()
@@ -444,14 +1071,15 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
             usbIoManager?.stop()
             serialPort?.close()
             usbConnection?.close()
-        } catch (e: Exception) {
-            Log.e(TAG, "Erro ao desconectar", e)
-        }
+        } catch (_: Exception) {}
         usbIoManager = null
         serialPort = null
         usbConnection = null
         lastTelemetryRxTimeMs = 0L
         rfLostAlerted = false
+        latestTelV2 = null
+        cfgQueue.clear()
+        atualizarPillsSensores(null)
         atualizarMonitorLinkRf()
     }
 
@@ -514,16 +1142,24 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
     private fun enviarComandoAgora() {
         val port = serialPort ?: return
         val now = SystemClock.elapsedRealtime()
-
         val requestTelemetry = (now - lastTelemetryPollTimeMs) >= TELEMETRY_POLL_INTERVAL_MS
-        val flags = (if (isLedOn) FLAG_LED_ON else 0) or (if (requestTelemetry) FLAG_REQ_TELEMETRY else 0)
-
-        val header = HEADER.toInt() and 0xFF
         val effectiveLeme = (lemeValue + trimLeme).coerceIn(0, 255)
-        val vela = velaValue and 0xFF
-        val checksum = (header + effectiveLeme + vela + flags) and 0xFF
 
-        val command = byteArrayOf(HEADER, effectiveLeme.toByte(), vela.toByte(), flags.toByte(), checksum.toByte())
+        val command = if (legacyV1Detected) {
+            VeleiroProtocol.buildCommandV1(effectiveLeme, velaValue, isLedOn, requestTelemetry)
+        } else {
+            VeleiroProtocol.buildCommandV2(
+                leme = effectiveLeme,
+                vela = velaValue,
+                modo = modoAtivo,
+                autoVela = autoVelaEnabled,
+                autoGust = autoGustEnabled,
+                ledOn = isLedOn,
+                reqTel = requestTelemetry,
+                failsafeRth = failsafeRthEnabled,
+                targetAngleDeg = targetAngleDeg
+            )
+        }
 
         try {
             port.write(command, 50)
@@ -531,7 +1167,6 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
             txPacketCount++
             if (requestTelemetry) {
                 lastTelemetryPollTimeMs = now
-                // Reserva janela half-duplex silenciosa (60ms) para resposta 0xC1 sem colisão no HC-12
                 nextAllowedTxTimeMs = now + HALF_DUPLEX_GUARD_MS
             }
             atualizarDiagnostico()
@@ -545,68 +1180,138 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
     }
 
     // =========================================================================
-    // RECEPÇÃO DE TELEMETRIA VIA SerialInputOutputManager.Listener
+    // RECEPÇÃO DE TELEMETRIA v1 (4B) & v2 (15B)
     // =========================================================================
     override fun onNewData(data: ByteArray) {
-        rawBytesCount += data.size
-        Log.d(TAG, "RX ${data.size} bytes: ${data.joinToString(" ") { "%02X".format(it) }}")
         mainHandler.post {
-            for (b in data) {
-                rxBuffer.add(b)
-            }
+            for (b in data) rxBuffer.add(b)
             processarTelemetria()
             atualizarDiagnostico()
         }
     }
 
     override fun onRunError(e: Exception) {
-        Log.e(TAG, "Erro na thread de leitura serial", e)
-        mainHandler.post {
-            disconnect()
-        }
+        mainHandler.post { disconnect() }
     }
 
     private fun processarTelemetria() {
-        while (rxBuffer.size >= 4) {
-            if (rxBuffer[0] != HEADER_STATUS) {
-                rxBuffer.removeAt(0)
-                continue
-            }
-
-            val header = rxBuffer[0].toInt() and 0xFF
-            val statusHex = rxBuffer[1].toInt() and 0xFF
-            val batByte = rxBuffer[2].toInt() and 0xFF
-            val checksumRecebido = rxBuffer[3].toInt() and 0xFF
-
-            val checksumCalculado = (header + statusHex + batByte) and 0xFF
-
-            if (checksumCalculado == checksumRecebido) {
-                val estavaSemLink = (lastTelemetryRxTimeMs == 0L || rfLostAlerted)
-                lastTelemetryRxTimeMs = SystemClock.elapsedRealtime()
-                nextAllowedTxTimeMs = 0L // Telemetria recebida: libera canal TX imediatamente!
-                rxTelemetryCount++
-
-                val flags = statusHex and 0x0F
-                lastUplinkQuality = (statusHex ushr 4) and 0x0F
-                wdtResetDetected = (flags and 0x04) != 0
-                failsafeDetected = (flags and 0x08) != 0
-
-                val voltagem = 6.5f + (batByte / 255.0f) * (8.4f - 6.5f)
-                atualizarDisplayBateria(voltagem, flags)
-                atualizarMonitorLinkRf()
-
-                if (estavaSemLink) {
-                    falarAlerta("Telemetria conectada")
-                } else if (wdtResetDetected && !wdtAlerted) {
-                    wdtAlerted = true
-                    falarAlerta("Aviso, barco reiniciou por watchdog")
+        while (rxBuffer.isNotEmpty()) {
+            val hdr = rxBuffer[0]
+            if (hdr == VeleiroProtocol.HDR_TEL_V2) {
+                if (rxBuffer.size < 15) break
+                val slice = ByteArray(15) { rxBuffer[it] }
+                val tel = VeleiroProtocol.parseTelemetryV2(slice)
+                if (tel != null) {
+                    repeat(15) { rxBuffer.removeAt(0) }
+                    legacyV1Detected = false
+                    tratarTelemetriaV2(tel)
+                } else {
+                    rxErrorCount++
+                    rxBuffer.removeAt(0)
                 }
-
-                repeat(4) { rxBuffer.removeAt(0) }
+            } else if (hdr == VeleiroProtocol.HDR_TEL_V1) {
+                if (rxBuffer.size < 4) break
+                val slice = ByteArray(4) { rxBuffer[it] }
+                val tel = VeleiroProtocol.parseTelemetryV1(slice)
+                if (tel != null) {
+                    repeat(4) { rxBuffer.removeAt(0) }
+                    legacyV1Detected = true
+                    tratarTelemetriaV1(tel)
+                } else {
+                    rxErrorCount++
+                    rxBuffer.removeAt(0)
+                }
             } else {
-                rxErrorCount++
                 rxBuffer.removeAt(0)
             }
+        }
+    }
+
+    private fun tratarTelemetriaV1(t: TelemetryV1) {
+        val estavaSemLink = (lastTelemetryRxTimeMs == 0L || rfLostAlerted)
+        lastTelemetryRxTimeMs = SystemClock.elapsedRealtime()
+        nextAllowedTxTimeMs = 0L
+        rxTelemetryCount++
+        lastUplinkQuality = t.uplinkQuality
+        wdtResetDetected = (t.flags and 0x04) != 0
+        failsafeDetected = (t.flags and 0x08) != 0
+        atualizarDisplayBateria(t.batteryVolts, t.flags)
+        atualizarMonitorLinkRf()
+        if (estavaSemLink) falarAlerta("Telemetria v1 conectada")
+    }
+
+    private fun tratarTelemetriaV2(t: TelemetryV2) {
+        val now = SystemClock.elapsedRealtime()
+        val estavaSemLink = (lastTelemetryRxTimeMs == 0L || rfLostAlerted)
+        lastTelemetryRxTimeMs = now
+        nextAllowedTxTimeMs = 0L
+        rxTelemetryCount++
+        latestTelV2 = t
+
+        // Confirmação ACK da fila 0xC2
+        val head = cfgQueue.firstOrNull()
+        if (head != null && head.seqId == t.lastAckSeq) {
+            cfgQueue.removeFirst()
+            processarFilaConfig()
+        }
+
+        lastUplinkQuality = t.uplinkQuality
+        wdtResetDetected = (t.sysFlags and 0x04) != 0
+        failsafeDetected = (t.sysFlags and 0x08) != 0
+
+        // Sincroniza saída natural de missão (ex. fim da última perna)
+        if (modoAtivo == ModoOperacao.MISSAO && t.modoAtivo == ModoOperacao.MANUAL) {
+            modoAtivo = ModoOperacao.MANUAL
+            falarAlerta("Missão concluída")
+        }
+
+        // Atualiza Cockpit Naval
+        binding.content.cockpitView.apply {
+            headingDeg = t.headingDeg
+            awaDeg = t.awaDeg.toFloat()
+            twdDeg = twdManualDeg.toFloat()
+            rollDeg = t.rollDeg
+            windKnots = t.windKnots
+            lemeRealByte = t.lemeRealByte
+            velaRealByte = t.velaRealByte
+            gustAliviando = t.gustAliviando
+            sensorsActive = (t.mpuOnline || t.compassOnline || t.as5600Online)
+        }
+
+        // Atualiza Radar Dead-Reckoning se diálogo de missões estiver aberto
+        if (lastDrUpdateMs == 0L) lastDrUpdateMs = now
+        val dtSec = ((now - lastDrUpdateMs) / 1000f).coerceIn(0f, 3f)
+        lastDrUpdateMs = now
+        activeRadarView?.let { radar ->
+            val speed = if (t.windKnots > 2.5f) (0.18f + 0.055f * t.windKnots).coerceIn(0.25f, 0.76f) else 0.35f
+            val rad = Math.toRadians(t.headingDeg.toDouble())
+            radar.pushStep(
+                dxMeters = (speed * sin(rad) * dtSec).toFloat(),
+                dyMeters = (speed * cos(rad) * dtSec).toFloat(),
+                heading = t.headingDeg,
+                twd = twdManualDeg.toFloat()
+            )
+            activeRadarStatusTv?.text = when (t.pernaAtiva) {
+                in 1..6 -> "Radar DR • Executando Perna ${t.pernaAtiva}"
+                14 -> "Radar DR • FAILSAFE RTH ATIVO"
+                else -> "Radar DR • ${t.modoAtivo.label}"
+            }
+        }
+
+        atualizarTextoDiagModal(t)
+        atualizarPillsSensores(t)
+        atualizarUiModos()
+        atualizarDisplayBateria(t.batteryVolts, t.sysFlags)
+        atualizarMonitorLinkRf()
+
+        if (estavaSemLink) {
+            falarAlerta("Telemetria conectada")
+        } else if (wdtResetDetected && !wdtAlerted) {
+            wdtAlerted = true
+            falarAlerta("Aviso, barco reiniciou por watchdog")
+        } else if (t.gustAliviando && (now - lastGustSpeakMs) > 12000L) {
+            lastGustSpeakMs = now
+            falarAlerta("Rajada, aliviando vela")
         }
     }
 
@@ -617,7 +1322,7 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
 
         when {
             isDanger -> {
-                binding.content.tvBateriaStatus.text = "PERIGO! <7.0V"
+                binding.content.tvBateriaStatus.text = "PERIGO!"
                 binding.content.tvBateriaStatus.setTextColor(ContextCompat.getColor(this, R.color.emergency_red))
                 binding.content.tvIconeBateria.text = "🚨 "
                 if (lastBatAlertTier < 3) {
@@ -626,7 +1331,7 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
                 }
             }
             isCritical -> {
-                binding.content.tvBateriaStatus.text = "CRÍTICO! Retorne"
+                binding.content.tvBateriaStatus.text = "CRÍTICO!"
                 binding.content.tvBateriaStatus.setTextColor(ContextCompat.getColor(this, R.color.emergency_red))
                 binding.content.tvIconeBateria.text = "🪫 "
                 if (lastBatAlertTier < 2) {
@@ -659,19 +1364,18 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
     }
 
     private fun atualizarDiagnostico() {
-        val idadeStr = if (lastTelemetryRxTimeMs == 0L) {
-            "--"
-        } else {
-            val seg = (SystemClock.elapsedRealtime() - lastTelemetryRxTimeMs) / 1000L
-            "${seg}s"
-        }
+        val idadeStr = if (lastTelemetryRxTimeMs == 0L) "--" else "${(SystemClock.elapsedRealtime() - lastTelemetryRxTimeMs) / 1000L}s"
         val upStr = if (lastUplinkQuality >= 0) "$lastUplinkQuality/15" else "--"
+        val t = latestTelV2
+        val sensorExtra = if (t != null) {
+            String.format(Locale.US, " | HDG %03d° | Roll %.1f° | %.1fkt", t.headingDeg.roundToInt() % 360, t.rollDeg, t.windKnots)
+        } else if (legacyV1Detected) " | Modo Legado v15" else ""
         val extra = buildString {
             if (wdtResetDetected) append(" | WDT!")
             if (failsafeDetected) append(" | FS")
         }
         binding.content.tvDiagnostico.text =
-            "TX: $txPacketCount | Tel: $rxTelemetryCount (há $idadeStr) | Uplink: $upStr | Err: $rxErrorCount$extra"
+            "TX: $txPacketCount | Tel: $rxTelemetryCount ($idadeStr) | Up: $upStr | Err: $rxErrorCount$sensorExtra$extra"
     }
 
     companion object {
@@ -681,11 +1385,14 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
         private const val KEY_TRIM_LEME = "trim_leme"
         private const val KEY_AUTO_CENTER = "auto_center"
         private const val KEY_TTS_ENABLED = "tts_enabled"
-
-        private const val HEADER = 0xC0.toByte()
-        private const val HEADER_STATUS = 0xC1.toByte()
-        private const val FLAG_LED_ON = 0x01
-        private const val FLAG_REQ_TELEMETRY = 0x02
+        private const val KEY_TWD = "twd_manual"
+        private const val KEY_GUST_LIMIT = "gust_limit"
+        private const val KEY_AXIS_MASK = "axis_mask"
+        private const val KEY_KP_X10 = "kp_x10"
+        private const val KEY_KD_X10 = "kd_x10"
+        private const val KEY_OFFSET_MAG = "offset_mag"
+        private const val KEY_FS_RTH = "fs_rth"
+        private const val KEY_AUTO_GUST = "auto_gust"
 
         private const val LEME_CENTER = 128
         private const val TRIM_MAX = 30
@@ -693,10 +1400,10 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener, Tex
         private const val PRESET_TRAVES = 135
         private const val PRESET_POPA = 15
 
-        private const val MIN_TX_INTERVAL_MS = 50L          // Máx 20 Hz (zero saturação UART/HC-12)
-        private const val PERIODIC_TX_INTERVAL_MS = 200L    // Heartbeat 5 Hz
-        private const val TELEMETRY_POLL_INTERVAL_MS = 2500L
-        private const val HALF_DUPLEX_GUARD_MS = 60L
+        private const val MIN_TX_INTERVAL_MS = 50L
+        private const val PERIODIC_TX_INTERVAL_MS = 200L
+        private const val TELEMETRY_POLL_INTERVAL_MS = 1000L
+        private const val HALF_DUPLEX_GUARD_MS = 85L
         private const val RF_TIMEOUT_MS = 8000L
     }
 }
