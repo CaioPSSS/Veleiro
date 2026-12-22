@@ -52,7 +52,7 @@ Unidade central: **Arduino Nano ou Pro Mini** (ATmega328P, 5V, 16MHz).
 | Pino | Função | Componente | Notas |
 | :--- | :--- | :--- | :--- |
 | **A0** | ADC Bateria | Divisor 100k/10k + Cap 100nF | Ref. interna 1.1V (`tensaoRefInterna` calibrável) |
-| **A4 (SDA)** | I2C Dados | MPU6050 + QMC5883L + AS5600 | Pull-ups internos 5V do AVR desligados via software |
+| **A4 (SDA)** | I2C Dados | MPU6050 + QMC5883L + AS5600 | Pull-up fraco interno mantido (grampeado em ~3,4V pelos 4,7kΩ 3,3V dos módulos) |
 | **A5 (SCL)** | I2C Clock | MPU6050 + QMC5883L + AS5600 | 100 kHz com `Wire.setWireTimeout(3000, true)` |
 | **D0 (RX)** | UART RX | HC-12 | Resistor 1kΩ em série |
 | **D1 (TX)** | UART TX | HC-12 | Direto |
@@ -111,5 +111,5 @@ Unidade central: **Arduino Nano ou Pro Mini** (ATmega328P, 5V, 16MHz).
 ## 8. Posicionamento Físico e Proteção do Barramento I2C (Nível 2)
 
 - **Alimentação dos Módulos (Regra Crítica do `AS5600`):** Os módulos `GY-521 (MPU6050)` e `GY-271 (QMC5883L)` possuem regulador LDO 3,3 V onboard e são ligados em **`VCC = 5,0 V` (Buck 2)**. Já o módulo branco **`AS5600`** costuma vir com o jumper/resistor **`R1 = 0 Ω`** ligando `VCC` direto ao chip de 3,3 V (máx. 3,6 V) — por isso, **ligue o `VCC` do `AS5600` diretamente no pino `3V3` (`3.3 V`) do Arduino Nano** (`~1,5 mA` de consumo) e o pino **`DIR` no `GND`** (sentido horário positivo), mantendo `OUT`/`GPO` desconectados.
-- **Proteção I2C 3,3 V:** O firmware v16.0 executa `digitalWrite(SDA, LOW); digitalWrite(SCL, LOW);` após `Wire.begin()`, desativando os pull-ups internos de 5 V do ATmega328P para que os pull-ups de 3,3 V das plaquinhas dominem o barramento sem forçar tensão nos chips.
+- **Proteção e Anti-Travamento I2C (`v16.1`):** O pull-up fraco interno (`~37 kΩ`) do ATmega328P permanece ativo para manter `A4`/`A5` em nível alto limpo quando nenhum sensor está conectado (Etapa 1: resposta `NACK` instantânea em `~0,1 ms`), enquanto, com `GY-521`/`GY-271` instalados, os pull-ups onboard de `4,7 kΩ` para `3,3 V` dominam o divisor e grampeiam o barramento em **`~3,40 V`** (`< 3,6 V` máx. dos chips). Além disso, `Wire.setWireTimeout(3000, true)` é chamado incondicionalmente (sem depender da macro `WIRE_HAS_TIMEOUT`, ausente no `Wire.h` do core AVR `1.8.x`).
 - **Afastamento Magnético do `QMC5883L`:** Instalar o `QMC5883L` em `x ≈ 12–14 cm` da proa (afastado do servo da vela `MG996R` e também do ímã da biruta lá no bico da proa em `x ≈ 2,5 cm`) — e executar a calibração de 360° + cancelamento harmônico no App v4.0.

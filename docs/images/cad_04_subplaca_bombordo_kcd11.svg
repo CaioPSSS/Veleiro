@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <defs>
+    <pattern id="grid20d" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#112236" stroke-width="0.8"/>
+    </pattern>
+    <marker id="arrCd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#00E5FF"/>
+    </marker>
+    <marker id="arrYd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#FFD54F"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="540" fill="#0B1622"/>
+  <rect x="12" y="12" width="936" height="516" fill="url(#grid20d)" stroke="#234975" stroke-width="1.8"/>
+
+  <text x="28" y="38" fill="#00E5FF" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold">PRANCHA 04/08 — SUB-PLACA DE BOMBORDO E VEDAÇÃO IP67 DA CHAVE GERAL KCD11</text>
+  <text x="28" y="56" fill="#90A4AE" font-family="Consolas, monospace" font-size="12">Fechamento permanente do furo 27,0 × 25,0 mm com sub-placa 34,0 × 32,0 mm (aba epóxi 3,5 mm) + Capuz de Silicone IP67</text>
+
+  <!-- ==================== VISTA ESQUERDA: GABARITO DE CORTE (Escala 7 px = 1 mm) ==================== -->
+  <rect x="28" y="74" width="445" height="410" rx="6" fill="#0E1D2E" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="44" y="98" fill="#FFD54F" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold">1. GABARITO DE CORTE DA SUB-PLACA (e = 2,0 mm)</text>
+
+  <!-- Centro em cx=250, cy=265. Sub-placa 34x32mm -> 238 x 224 px (x=131..369, y=153..377) -->
+  <rect x="131" y="153" width="238" height="224" rx="4" fill="#16324F" stroke="#ECEFF1" stroke-width="2.4"/>
+
+  <!-- Furo existente no convés 27x25mm -> 189 x 175 px (x=155.5..344.5, y=177.5..352.5) -->
+  <rect x="155.5" y="177.5" width="189" height="175" fill="none" stroke="#EF5350" stroke-width="1.6" stroke-dasharray="6,4"/>
+  <text x="250" y="194" fill="#EF9A9A" font-family="Consolas, monospace" font-size="10" text-anchor="middle">Furo Convés: 27,0 × 25,0 mm</text>
+
+  <!-- Rasgo central da KCD11: 19,2 x 13,0 mm -> 134.4 x 91 px (x=182.8..317.2, y=219.5..310.5) -->
+  <rect x="182.8" y="219.5" width="134.4" height="91" fill="#09131E" stroke="#00E5FF" stroke-width="2.2"/>
+  <text x="250" y="261" fill="#00E5FF" font-family="Consolas, monospace" font-size="12" font-weight="bold" text-anchor="middle">RASGO KCD11</text>
+  <text x="250" y="278" fill="#80DEEA" font-family="Consolas, monospace" font-size="11" text-anchor="middle">19,2 × 13,0 mm</text>
+  <text x="250" y="293" fill="#90A4AE" font-family="Consolas, monospace" font-size="9" text-anchor="middle">(Tolerância ±0,2 mm)</text>
+
+  <!-- Cotas Externas 34,0 mm e 32,0 mm -->
+  <line x1="131" y1="126" x2="369" y2="126" stroke="#00E5FF" stroke-width="1.5" marker-start="url(#arrCd)" marker-end="url(#arrCd)"/>
+  <line x1="131" y1="153" x2="131" y2="120" stroke="#00E5FF" stroke-width="0.9" stroke-dasharray="3,3"/>
+  <line x1="369" y1="153" x2="369" y2="120" stroke="#00E5FF" stroke-width="0.9" stroke-dasharray="3,3"/>
+  <rect x="210" y="115" width="80" height="18" fill="#0E1D2E"/>
+  <text x="250" y="129" fill="#00E5FF" font-family="Consolas, monospace" font-size="12" font-weight="bold" text-anchor="middle">34,0 mm</text>
+
+  <line x1="96" y1="153" x2="96" y2="377" stroke="#00E5FF" stroke-width="1.5" marker-start="url(#arrCd)" marker-end="url(#arrCd)"/>
+  <line x1="131" y1="153" x2="90" y2="153" stroke="#00E5FF" stroke-width="0.9" stroke-dasharray="3,3"/>
+  <line x1="131" y1="377" x2="90" y2="377" stroke="#00E5FF" stroke-width="0.9" stroke-dasharray="3,3"/>
+  <text x="88" y="269" fill="#00E5FF" font-family="Consolas, monospace" font-size="12" font-weight="bold" text-anchor="end">32,0</text>
+  <text x="88" y="283" fill="#00E5FF" font-family="Consolas, monospace" font-size="10" text-anchor="end">mm</text>
+
+  <!-- Cota da Aba de Sobreposição 3,5 mm -->
+  <line x1="131" y1="404" x2="155.5" y2="404" stroke="#FFD54F" stroke-width="1.5" marker-start="url(#arrYd)" marker-end="url(#arrYd)"/>
+  <line x1="131" y1="377" x2="131" y2="412" stroke="#FFD54F" stroke-width="0.9" stroke-dasharray="3,3"/>
+  <line x1="155.5" y1="352.5" x2="155.5" y2="412" stroke="#FFD54F" stroke-width="0.9" stroke-dasharray="3,3"/>
+  <text x="165" y="408" fill="#FFD54F" font-family="Consolas, monospace" font-size="11" font-weight="bold">Aba colagem = 3,5 mm (4 lados)</text>
+
+  <text x="250" y="458" fill="#B0BEC5" font-family="Consolas, monospace" font-size="10" text-anchor="middle">Material: PVC rígido, Policarbonato ou Acrílico 2,0 mm</text>
+
+  <!-- ==================== VISTA DIREITA: CORTE TRANSVERSAL MONTADO ==================== -->
+  <rect x="489" y="74" width="443" height="410" rx="6" fill="#0E1D2E" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="505" y="98" fill="#FFD54F" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold">2. CORTE TRANSVERSAL — MONTAGEM ESTANQUE IP67</text>
+
+  <!-- Convés de Balsa (Esquerda e Direita do furo de 27mm) -->
+  <rect x="520" y="295" width="95" height="24" fill="#6D4C41" stroke="#D7CCC8" stroke-width="1.5"/>
+  <rect x="805" y="295" width="95" height="24" fill="#6D4C41" stroke="#D7CCC8" stroke-width="1.5"/>
+  <text x="565" y="311" fill="#EFEBE9" font-family="Consolas, monospace" font-size="10" text-anchor="middle">Convés Balsa</text>
+
+  <!-- Camada de Resina Epóxi Estrutural sob as abas de 3,5 mm -->
+  <rect x="575" y="287" width="45" height="8" fill="#EF5350"/>
+  <rect x="800" y="287" width="45" height="8" fill="#EF5350"/>
+
+  <!-- Sub-placa rígida 2,0 mm (x=575..845, rasgo central x=645..775) -->
+  <rect x="575" y="269" width="70" height="18" fill="#1E88E5" stroke="#BBDEFB" stroke-width="1.5"/>
+  <rect x="775" y="269" width="70" height="18" fill="#1E88E5" stroke="#BBDEFB" stroke-width="1.5"/>
+
+  <!-- Corpo da Chave KCD11 encaixado no rasgo -->
+  <rect x="646" y="258" width="128" height="92" rx="3" fill="#212121" stroke="#B0BEC5" stroke-width="1.8"/>
+  <!-- Flange superior da KCD11 apoiada na sub-placa -->
+  <rect x="632" y="252" width="156" height="17" rx="2" fill="#37474F" stroke="#ECEFF1" stroke-width="1.5"/>
+  <!-- Garras elásticas travadas sob a sub-placa -->
+  <polygon points="646,287 636,287 646,304" fill="#FFD54F"/>
+  <polygon points="774,287 784,287 774,304" fill="#FFD54F"/>
+
+  <!-- Botão gangorra interno -->
+  <polygon points="665,252 755,235 755,252" fill="#C62828" stroke="#FFCDD2" stroke-width="1.2"/>
+
+  <!-- Capuz de Silicone Transparente IP67 cobrindo tudo + Filete de Silicone Neutro -->
+  <path d="M 614 269 L 614 252 Q 614 206 710 206 Q 806 206 806 252 L 806 269 Z"
+        fill="#26A69A" opacity="0.32" stroke="#4DB6AC" stroke-width="2.6"/>
+  <!-- Filete de silicone na saia -->
+  <circle cx="614" cy="266" r="5" fill="#00E5FF"/>
+  <circle cx="806" cy="266" r="5" fill="#00E5FF"/>
+
+  <!-- Terminais inferiores soldados (+BAT entrando e +V_SW saindo) -->
+  <rect x="675" y="350" width="8" height="32" fill="#FFD54F"/>
+  <rect x="735" y="350" width="8" height="32" fill="#FFD54F"/>
+  <line x1="679" y1="382" x2="679" y2="425" stroke="#FF5252" stroke-width="3.5"/>
+  <line x1="739" y1="382" x2="739" y2="425" stroke="#FF7043" stroke-width="3.5"/>
+  <text x="670" y="442" fill="#FF5252" font-family="Consolas, monospace" font-size="10" font-weight="bold" text-anchor="end">+Bateria Direto</text>
+  <text x="748" y="442" fill="#FFAB91" font-family="Consolas, monospace" font-size="10" font-weight="bold">Pós-Chave (Bucks + 100kΩ)</text>
+
+  <!-- Callouts explicativos -->
+  <text x="710" y="188" fill="#80CBC4" font-family="Consolas, monospace" font-size="11" font-weight="bold" text-anchor="middle">Capuz de Silicone KCD11 (IP67)</text>
+  <line x1="614" y1="264" x2="555" y2="232" stroke="#00E5FF" stroke-width="1.2"/>
+  <text x="552" y="218" fill="#00E5FF" font-family="Consolas, monospace" font-size="10" text-anchor="end">Filete Silicone</text>
+  <text x="552" y="230" fill="#00E5FF" font-family="Consolas, monospace" font-size="10" text-anchor="end">Neutro na saia</text>
+
+  <line x1="825" y1="291" x2="875" y2="245" stroke="#EF5350" stroke-width="1.2"/>
+  <text x="878" y="232" fill="#EF9A9A" font-family="Consolas, monospace" font-size="10">Colagem Epóxi</text>
+  <text x="878" y="244" fill="#EF9A9A" font-family="Consolas, monospace" font-size="10">(Convés lixado)</text>
+
+  <!-- Carimbo Técnico -->
+  <line x1="12" y1="498" x2="948" y2="498" stroke="#234975" stroke-width="1.5"/>
+  <text x="28" y="517" fill="#B0BEC5" font-family="Consolas, monospace" font-size="11">PROJETO: VELEIRO RC AUTÔNOMO NÍVEL 2 — FECHAMENTO ESTANQUE BOMBORDO</text>
+  <text x="932" y="517" fill="#00E5FF" font-family="Consolas, monospace" font-size="11" font-weight="bold" text-anchor="end">UNID: mm | PRANCHA 04 / 08</text>
+</svg>

@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620">
+  <defs>
+    <pattern id="grid20" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#112236" stroke-width="0.8"/>
+    </pattern>
+    <pattern id="grid100" width="100" height="100" patternUnits="userSpaceOnUse">
+      <rect width="100" height="100" fill="url(#grid20)"/>
+      <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#193352" stroke-width="1.2"/>
+    </pattern>
+    <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#00E5FF"/>
+    </marker>
+    <marker id="arrY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#FFD54F"/>
+    </marker>
+  </defs>
+
+  <!-- Fundo CAD -->
+  <rect width="960" height="620" fill="#0B1622"/>
+  <rect x="12" y="12" width="936" height="596" fill="url(#grid100)" stroke="#234975" stroke-width="1.8"/>
+
+  <!-- Cabeçalho -->
+  <text x="28" y="38" fill="#00E5FF" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold">PRANCHA 01/08 — ARRANJO GERAL PARAMÉTRICO E COTAS DE INSTALAÇÃO (LOA = 380,0 mm)</text>
+  <text x="28" y="56" fill="#90A4AE" font-family="Consolas, monospace" font-size="12">Escala proporcional: 2,0 px = 1,0 mm | Datum X = 0,0 mm no bico da proa | Isolamento magnético QMC5883L verificado</text>
+
+  <!-- ==================== VISTA 1: PLANTA SUPERIOR (CONVÉS) ==================== -->
+  <text x="28" y="84" fill="#FFD54F" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold">1. VISTA SUPERIOR DO CONVÉS (Bombordo acima / Estibordo abaixo)</text>
+
+  <!-- Linha de Centro CL (X=0 em px=100 até X=380 em px=860, py=175) -->
+  <line x1="75" y1="175" x2="885" y2="175" stroke="#455A64" stroke-width="1.2" stroke-dasharray="10,5,2,5"/>
+  <text x="890" y="179" fill="#78909C" font-family="Consolas, monospace" font-size="11">CL (Y=0)</text>
+
+  <!-- Contorno do Casco (B_max = 102mm -> ±102px em X=180mm/px=460) -->
+  <path d="M 100 175 Q 260 73 460 73 Q 680 73 860 115 L 860 235 Q 680 277 460 277 Q 260 277 100 175 Z"
+        fill="#162638" stroke="#ECEFF1" stroke-width="2.2"/>
+
+  <!-- Zona Popa Selada (X=260..380mm -> px=620..860) -->
+  <path d="M 620 82 Q 740 88 858 116 L 858 234 Q 740 262 620 268 Z"
+        fill="#1B2E42" stroke="#546E7A" stroke-width="1.2" stroke-dasharray="4,4"/>
+  <text x="740" y="152" fill="#78909C" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle">POPA JÁ SELADA</text>
+  <text x="740" y="166" fill="#546E7A" font-family="Consolas, monospace" font-size="10" text-anchor="middle">(Volume contínuo c/ proa)</text>
+
+  <!-- Arco de varredura da retranca da Bujona (pivô X=46mm/px=192, raio 115mm/230px para trás, nunca vai à vante de px=184) -->
+  <circle cx="184" cy="175" r="4" fill="#FFD54F"/>
+  <text x="184" y="163" fill="#FFD54F" font-family="Consolas, monospace" font-size="10" text-anchor="middle">Estai (X=42)</text>
+
+  <!-- 1) AS5600 + Micro-Biruta na Proa (X=25mm -> px=150, py=175) -->
+  <circle cx="150" cy="175" r="14" fill="#004D40" stroke="#00E5FF" stroke-width="2"/>
+  <circle cx="150" cy="175" r="3" fill="#00E5FF"/>
+  <line x1="132" y1="175" x2="166" y2="175" stroke="#00E5FF" stroke-width="2"/>
+  <text x="142" y="132" fill="#00E5FF" font-family="Consolas, monospace" font-size="11" font-weight="bold" text-anchor="middle">AS5600 + Biruta</text>
+  <text x="142" y="145" fill="#80DEEA" font-family="Consolas, monospace" font-size="10" text-anchor="middle">X = 25 mm (Sem furo!)</text>
+  <line x1="145" y1="148" x2="149" y2="161" stroke="#00E5FF" stroke-width="1"/>
+
+  <!-- 2) Furo Bombordo Chave KCD11 (X=108..135 -> px=316..370, Y=-19..-44 -> py=87..137) -->
+  <rect x="309" y="80" width="68" height="64" rx="3" fill="none" stroke="#66BB6A" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <rect x="316" y="87" width="54" height="50" fill="#0D1F17" stroke="#66BB6A" stroke-width="2"/>
+  <rect x="324" y="99" width="38" height="26" fill="#2E7D32" stroke="#A5D6A7" stroke-width="1.2"/>
+  <text x="343" y="68" fill="#66BB6A" font-family="Consolas, monospace" font-size="11" font-weight="bold" text-anchor="middle">Chave Bombordo IP67</text>
+  <text x="343" y="116" fill="#FFFFFF" font-family="Consolas, monospace" font-size="9" text-anchor="middle">KCD11</text>
+
+  <!-- 3) Escotilha Estibordo IP68 (X=65..123 -> px=230..346 [116px=58mm], Y=+17..+45 -> py=209..265 [56px=28mm]) -->
+  <!-- Moldura externa 70x42mm -> px=218..358, py=191..275 -->
+  <rect x="218" y="191" width="140" height="84" rx="4" fill="#102840" stroke="#42A5F5" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <rect x="230" y="209" width="116" height="56" fill="#091522" stroke="#00E5FF" stroke-width="2"/>
+  <!-- Aba-gaveta em L na borda externa inferior -->
+  <rect x="218" y="265" width="140" height="10" fill="#1E88E5" opacity="0.7"/>
+  <!-- 2 Prisioneiros M2.5 na aba interna (py=200) -->
+  <circle cx="252" cy="200" r="3.5" fill="#FFD54F"/>
+  <circle cx="324" cy="200" r="3.5" fill="#FFD54F"/>
+  <text x="288" y="236" fill="#80D8FF" font-family="Consolas, monospace" font-size="11" font-weight="bold" text-anchor="middle">ESCOTILHA 58×28</text>
+  <text x="288" y="250" fill="#90A4AE" font-family="Consolas, monospace" font-size="10" text-anchor="middle">Moldura 70×42 IP68</text>
+
+  <!-- 4) QMC5883L Bússola (X=132mm -> px=364, py=175) -->
+  <rect x="352" y="163" width="24" height="24" rx="2" fill="#311B92" stroke="#CE93D8" stroke-width="2"/>
+  <text x="364" y="179" fill="#FFFFFF" font-family="Consolas, monospace" font-size="9" font-weight="bold" text-anchor="middle">MAG</text>
+  <line x1="364" y1="163" x2="392" y2="128" stroke="#CE93D8" stroke-width="1.2"/>
+  <text x="415" y="114" fill="#EA80FC" font-family="Consolas, monospace" font-size="11" font-weight="bold" text-anchor="middle">QMC5883L (X=132)</text>
+  <text x="415" y="126" fill="#CE93D8" font-family="Consolas, monospace" font-size="10" text-anchor="middle">Zona Limpa Magnética</text>
+
+  <!-- 5) MPU6050 IMU (X=156mm -> px=412, py=175) -->
+  <rect x="400" y="161" width="26" height="28" rx="2" fill="#004D40" stroke="#69F0AE" stroke-width="1.8"/>
+  <text x="413" y="178" fill="#FFFFFF" font-family="Consolas, monospace" font-size="9" font-weight="bold" text-anchor="middle">IMU</text>
+  <text x="413" y="206" fill="#69F0AE" font-family="Consolas, monospace" font-size="10" text-anchor="middle">MPU6050 (X=156)</text>
+
+  <!-- 6) Base do Mastro (X=173mm -> px=446, py=175) -->
+  <circle cx="446" cy="175" r="9" fill="#37474F" stroke="#FFD54F" stroke-width="2.2"/>
+  <circle cx="446" cy="175" r="3" fill="#FFD54F"/>
+  <text x="462" y="148" fill="#FFD54F" font-family="Consolas, monospace" font-size="11" font-weight="bold">Mastro (X=173)</text>
+
+  <!-- 7) Servo Vela MG996R + Zona de Exclusão Magnética (X=214mm -> px=528, py=175) -->
+  <circle cx="528" cy="175" r="96" fill="#E53935" opacity="0.10" stroke="#EF5350" stroke-width="1.4" stroke-dasharray="6,4"/>
+  <rect x="492" y="155" width="72" height="40" rx="3" fill="#3E2723" stroke="#FF8A65" stroke-width="2"/>
+  <text x="528" y="173" fill="#FFCCBC" font-family="Consolas, monospace" font-size="10" font-weight="bold" text-anchor="middle">SERVO VELA</text>
+  <text x="528" y="186" fill="#FF8A65" font-family="Consolas, monospace" font-size="10" text-anchor="middle">MG996R (Ímã!)</text>
+  <text x="540" y="262" fill="#EF5350" font-family="Consolas, monospace" font-size="10" text-anchor="middle">Raio Exclusão Mag ≥ 65 mm</text>
+
+  <!-- 8) Tubo da Madre do Leme (X=355mm -> px=810, py=175) -->
+  <circle cx="810" cy="175" r="8" fill="#263238" stroke="#00E5FF" stroke-width="2"/>
+  <circle cx="810" cy="175" r="3" fill="#00E5FF"/>
+  <text x="805" y="202" fill="#00E5FF" font-family="Consolas, monospace" font-size="10" text-anchor="middle">Madre Leme (X=355)</text>
+
+  <!-- Cotas de Isolamento Magnético -->
+  <line x1="150" y1="294" x2="364" y2="294" stroke="#FFD54F" stroke-width="1.4" marker-start="url(#arrY)" marker-end="url(#arrY)"/>
+  <rect x="202" y="285" width="110" height="18" fill="#0B1622"/>
+  <text x="257" y="298" fill="#FFD54F" font-family="Consolas, monospace" font-size="11" font-weight="bold" text-anchor="middle">107 mm (Ímã↔MAG)</text>
+
+  <line x1="364" y1="294" x2="528" y2="294" stroke="#FFD54F" stroke-width="1.4" marker-start="url(#arrY)" marker-end="url(#arrY)"/>
+  <rect x="394" y="285" width="104" height="18" fill="#0B1622"/>
+  <text x="446" y="298" fill="#FFD54F" font-family="Consolas, monospace" font-size="11" font-weight="bold" text-anchor="middle">82 mm (MAG↔Servo)</text>
+
+  <!-- ==================== VISTA 2: CORTE LONGITUDINAL LATERAL ==================== -->
+  <text x="28" y="330" fill="#FFD54F" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold">2. CORTE LONGITUDINAL (Perfil Interno Contínuo, Sensores e Quilha/Leme)</text>
+
+  <!-- Linha do Convés (py=395) e Fundo do Casco (py=470) -->
+  <path d="M 100 395 L 860 395 L 850 448 Q 660 472 440 472 Q 210 472 100 395 Z"
+        fill="#152536" stroke="#ECEFF1" stroke-width="2.2"/>
+  <!-- Linha d'água LWL (Borda livre 20mm = 32px -> py=427) -->
+  <line x1="80" y1="427" x2="880" y2="427" stroke="#29B6F6" stroke-width="1.3" stroke-dasharray="7,4"/>
+  <text x="884" y="431" fill="#29B6F6" font-family="Consolas, monospace" font-size="10">LWL (BL 20mm)</text>
+
+  <!-- Quilha e Leme (escala vertical compactada c/ indicação) -->
+  <polygon points="470,472 522,472 514,532 478,532" fill="#1E3A5F" stroke="#80D8FF" stroke-width="1.5"/>
+  <ellipse cx="498" cy="536" rx="34" ry="11" fill="#37474F" stroke="#B0BEC5" stroke-width="1.8"/>
+  <text x="498" y="540" fill="#ECEFF1" font-family="Consolas, monospace" font-size="9" text-anchor="middle">Bulbo ~305g (Calado 215mm)</text>
+
+  <!-- Tubo Madre do Leme (px=810, py=395..452) + Pá do leme -->
+  <rect x="805" y="395" width="10" height="56" fill="#26A69A" stroke="#80CBC4" stroke-width="1.5"/>
+  <polygon points="808,454 832,454 826,522 806,515" fill="#B71C1C" stroke="#EF9A9A" stroke-width="1.5"/>
+  <text x="772" y="505" fill="#80CBC4" font-family="Consolas, monospace" font-size="10" text-anchor="end">Tubo Leme 30mm</text>
+  <text x="772" y="517" fill="#80CBC4" font-family="Consolas, monospace" font-size="10" text-anchor="end">(Graxa NLGI #2)</text>
+
+  <!-- Componentes Internos no Corte -->
+  <!-- Biruta + AS5600 em X=25mm (px=150) -->
+  <rect x="138" y="397" width="24" height="7" fill="#00E5FF"/>
+  <line x1="150" y1="395" x2="150" y2="365" stroke="#ECEFF1" stroke-width="2"/>
+  <polygon points="150,368 176,360 176,376" fill="#00E5FF" opacity="0.85"/>
+  <line x1="150" y1="368" x2="137" y2="368" stroke="#FFD54F" stroke-width="2.5"/>
+  <circle cx="136" cy="368" r="3" fill="#FFD54F"/>
+  <text x="150" y="353" fill="#00E5FF" font-family="Consolas, monospace" font-size="10" text-anchor="middle">Biruta + Contrapeso</text>
+
+  <!-- Bateria LiPo 2S Fixa + Nano no compartimento dianteiro -->
+  <rect x="235" y="442" width="95" height="22" rx="3" fill="#4A148C" stroke="#FF80AB" stroke-width="1.5"/>
+  <text x="282" y="457" fill="#FFFFFF" font-family="Consolas, monospace" font-size="10" text-anchor="middle">LiPo 2S Fixa</text>
+
+  <rect x="250" y="414" width="68" height="14" rx="2" fill="#01579B" stroke="#81D4FA" stroke-width="1.4"/>
+  <text x="284" y="425" fill="#FFFFFF" font-family="Consolas, monospace" font-size="9" text-anchor="middle">Nano + Bucks</text>
+
+  <!-- QMC5883L (px=364) e MPU6050 (px=412) -->
+  <rect x="354" y="432" width="20" height="8" fill="#CE93D8"/>
+  <text x="364" y="427" fill="#EA80FC" font-family="Consolas, monospace" font-size="9" text-anchor="middle">MAG</text>
+
+  <rect x="401" y="458" width="24" height="8" fill="#69F0AE"/>
+  <text x="413" y="453" fill="#69F0AE" font-family="Consolas, monospace" font-size="9" text-anchor="middle">MPU</text>
+
+  <!-- Mastro (px=446) -->
+  <line x1="446" y1="468" x2="454" y2="335" stroke="#FFD54F" stroke-width="5"/>
+  <text x="464" y="352" fill="#FFD54F" font-family="Consolas, monospace" font-size="10">Mastro 550mm (Rake 5,5°)</text>
+
+  <!-- Servo MG996R (px=528) -->
+  <rect x="502" y="405" width="52" height="38" fill="#3E2723" stroke="#FF8A65" stroke-width="1.5"/>
+  <text x="528" y="428" fill="#FFCCBC" font-family="Consolas, monospace" font-size="9" text-anchor="middle">MG996R</text>
+
+  <!-- Barra de Cotas Global LOA = 380,0 mm -->
+  <line x1="100" y1="395" x2="100" y2="565" stroke="#00E5FF" stroke-width="0.9" stroke-dasharray="3,3"/>
+  <line x1="860" y1="395" x2="860" y2="565" stroke="#00E5FF" stroke-width="0.9" stroke-dasharray="3,3"/>
+  <line x1="100" y1="558" x2="860" y2="558" stroke="#00E5FF" stroke-width="1.6" marker-start="url(#arrC)" marker-end="url(#arrC)"/>
+  <rect x="405" y="548" width="150" height="20" fill="#0B1622"/>
+  <text x="480" y="562" fill="#00E5FF" font-family="Consolas, monospace" font-size="12" font-weight="bold" text-anchor="middle">LOA = 380,0 mm</text>
+
+  <!-- Carimbo Técnico -->
+  <line x1="12" y1="578" x2="948" y2="578" stroke="#234975" stroke-width="1.5"/>
+  <text x="28" y="597" fill="#B0BEC5" font-family="Consolas, monospace" font-size="11">PROJETO: VELEIRO RC AUTÔNOMO NÍVEL 2 (v16.0 / App v4.0)</text>
+  <text x="932" y="597" fill="#00E5FF" font-family="Consolas, monospace" font-size="11" font-weight="bold" text-anchor="end">UNID: mm | PRANCHA 01 / 08</text>
+</svg>

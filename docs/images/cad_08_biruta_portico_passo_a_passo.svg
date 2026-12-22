@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620">
+  <defs>
+    <pattern id="grid20h" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#112236" stroke-width="0.8"/>
+    </pattern>
+    <marker id="arrCh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#00E5FF"/>
+    </marker>
+    <marker id="arrYh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#FFD54F"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="620" fill="#0B1622"/>
+  <rect x="12" y="12" width="936" height="596" fill="url(#grid20h)" stroke="#234975" stroke-width="1.8"/>
+
+  <text x="28" y="38" fill="#00E5FF" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold">PRANCHA 08/08 — GABARITO DE PEÇAS E SEQUÊNCIA DE MONTAGEM DA BIRUTA (4 PASSOS)</text>
+  <text x="28" y="56" fill="#90A4AE" font-family="Consolas, monospace" font-size="12">Empilhamento de chapas planas 2,0 mm c/ broca-gabarito Ø 1,8 mm + Ajuste automático de gap com cartão-calço 0,6 mm</text>
+
+  <!-- ==================== FAIXA SUPERIOR: GABARITO DAS PEÇAS PLANAS (Chapa 2,0 mm) ==================== -->
+  <rect x="28" y="72" width="904" height="196" rx="6" fill="#0E1D2E" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="44" y="95" fill="#FFD54F" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold">A. PEÇAS CORTADAS DA MESMA CHAPA PLANA DE 2,0 mm (POLICARBONATO / ACRÍLICO / PVC)</text>
+
+  <!-- Peças T1 e T2: 2x Travessas Guia 18,0 x 10,0 mm (Escala 8 px/mm -> 144 x 80 px) -->
+  <rect x="74" y="126" width="144" height="80" rx="3" fill="#16324F" stroke="#ECEFF1" stroke-width="2"/>
+  <circle cx="146" cy="166" r="8" fill="#0B1622" stroke="#00E5FF" stroke-width="2"/>
+  <line x1="66" y1="166" x2="226" y2="166" stroke="#4FC3F7" stroke-width="0.9" stroke-dasharray="5,3"/>
+  <line x1="146" y1="118" x2="146" y2="214" stroke="#4FC3F7" stroke-width="0.9" stroke-dasharray="5,3"/>
+  <line x1="74" y1="226" x2="218" y2="226" stroke="#00E5FF" stroke-width="1.4" marker-start="url(#arrCh)" marker-end="url(#arrCh)"/>
+  <text x="146" y="242" fill="#00E5FF" font-family="Consolas, monospace" font-size="11" font-weight="bold" text-anchor="middle">18,0 mm (2× Travessas)</text>
+  <line x1="54" y1="126" x2="54" y2="206" stroke="#00E5FF" stroke-width="1.4" marker-start="url(#arrCh)" marker-end="url(#arrCh)"/>
+  <text x="48" y="170" fill="#00E5FF" font-family="Consolas, monospace" font-size="10.5" font-weight="bold" text-anchor="end">10,0</text>
+  <text x="234" y="148" fill="#FFD54F" font-family="Consolas, monospace" font-size="10.5" font-weight="bold">Furo Central Ø 1,8 mm</text>
+  <text x="234" y="163" fill="#ECEFF1" font-family="Consolas, monospace" font-size="10">(Empilhe as 2 placas c/ fita</text>
+  <text x="234" y="177" fill="#ECEFF1" font-family="Consolas, monospace" font-size="10">e fure JUNTAS de uma só vez</text>
+  <text x="234" y="191" fill="#80DEEA" font-family="Consolas, monospace" font-size="10">p/ alinhamento 100% coaxial!)</text>
+
+  <!-- Calços Espaçadores Laterais 4,0 x 10,0 mm (ou 2 bloquinhos 6mm + 2 bloquinhos 8mm) -->
+  <rect x="470" y="126" width="32" height="80" rx="2" fill="#1565C0" stroke="#90CAF9" stroke-width="1.8"/>
+  <rect x="514" y="126" width="32" height="80" rx="2" fill="#1565C0" stroke="#90CAF9" stroke-width="1.8"/>
+  <text x="508" y="226" fill="#80D8FF" font-family="Consolas, monospace" font-size="11" font-weight="bold" text-anchor="middle">4,0 × 10,0 mm</text>
+  <text x="562" y="146" fill="#FFD54F" font-family="Consolas, monospace" font-size="10.5" font-weight="bold">Pilares Laterais (Chapa 2,0 mm):</text>
+  <text x="562" y="163" fill="#ECEFF1" font-family="Consolas, monospace" font-size="10">• 3 camadas Esq + 3 Dir = 6,0 mm (Túnel do Ímã)</text>
+  <text x="562" y="179" fill="#ECEFF1" font-family="Consolas, monospace" font-size="10">• 4 camadas Esq + 4 Dir = 8,0 mm (Vão Superior)</text>
+  <text x="562" y="196" fill="#69F0AE" font-family="Consolas, monospace" font-size="10">→ Deixa túnel livre de 10,0 mm no meio!</text>
+  <text x="562" y="212" fill="#90A4AE" font-family="Consolas, monospace" font-size="9.5">(18,0 - 4,0 - 4,0 = 10,0 mm p/ ímã Ø 6,0 mm)</text>
+
+  <!-- ==================== FAIXA INFERIOR: OS 4 PASSOS DE MONTAGEM NA BANCADA ==================== -->
+  <!-- PASSO 1: Colar Eixo no Ímã Maciço -->
+  <rect x="28" y="282" width="216" height="282" rx="6" fill="#0E1D2E" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="40" y="304" fill="#FFD54F" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold">PASSO 1 — EIXO + ÍMÃ</text>
+  <!-- Desenho Passo 1 -->
+  <rect x="131" y="328" width="10" height="108" fill="#FFB74D" stroke="#FFF8E1" stroke-width="1.3"/>
+  <!-- Disquinho blister Ø 6mm x 0,5mm c/ furinho Ø 1,5mm -->
+  <rect x="106" y="436" width="60" height="7" fill="#80DEEA" stroke="#FFFFFF" stroke-width="1.1"/>
+  <!-- Luva Termo-retrátil Ø 6mm abraçando -->
+  <rect x="103" y="432" width="66" height="22" rx="2" fill="none" stroke="#FF80AB" stroke-width="1.8" stroke-dasharray="4,2"/>
+  <!-- Ímã maciço Ø 6 x 2,5 mm -->
+  <rect x="106" y="443" width="30" height="22" fill="#E53935" stroke="#FFFFFF" stroke-width="1.2"/>
+  <rect x="136" y="443" width="30" height="22" fill="#1E88E5" stroke="#FFFFFF" stroke-width="1.2"/>
+  <text x="121" y="458" fill="#FFFFFF" font-family="Consolas, monospace" font-size="10" font-weight="bold" text-anchor="middle">N</text>
+  <text x="151" y="458" fill="#FFFFFF" font-family="Consolas, monospace" font-size="10" font-weight="bold" text-anchor="middle">S</text>
+
+  <text x="136" y="490" fill="#ECEFF1" font-family="Consolas, monospace" font-size="9.5" text-anchor="middle">1. Fure Ø 1,5 num disquinho</text>
+  <text x="136" y="504" fill="#ECEFF1" font-family="Consolas, monospace" font-size="9.5" text-anchor="middle">   blister Ø 6×0,5 mm.</text>
+  <text x="136" y="518" fill="#ECEFF1" font-family="Consolas, monospace" font-size="9.5" text-anchor="middle">2. Cole a base do eixo (23mm)</text>
+  <text x="136" y="532" fill="#80DEEA" font-family="Consolas, monospace" font-size="9.5" text-anchor="middle">   no topo do ímã maciço c/</text>
+  <text x="136" y="546" fill="#FF80AB" font-family="Consolas, monospace" font-size="9.5" text-anchor="middle">   epóxi + anel termo-retrátil.</text>
+
+  <!-- PASSO 2: Colar Pórtico com Broca-Gabarito Ø 1,8 mm -->
+  <rect x="257" y="282" width="216" height="282" rx="6" fill="#0E1D2E" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="269" y="304" fill="#FFD54F" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold">PASSO 2 — BROCA-GUIA</text>
+  <!-- Desenho Passo 2 -->
+  <rect x="305" y="426" width="26" height="36" fill="#1565C0" stroke="#90CAF9" stroke-width="1.2"/>
+  <rect x="399" y="426" width="26" height="36" fill="#1565C0" stroke="#90CAF9" stroke-width="1.2"/>
+  <rect x="305" y="412" width="120" height="14" fill="#1E88E5" stroke="#BBDEFB" stroke-width="1.3"/>
+  <rect x="305" y="364" width="26" height="48" fill="#1565C0" stroke="#90CAF9" stroke-width="1.2"/>
+  <rect x="399" y="364" width="26" height="48" fill="#1565C0" stroke="#90CAF9" stroke-width="1.2"/>
+  <rect x="305" y="350" width="120" height="14" fill="#1E88E5" stroke="#BBDEFB" stroke-width="1.3"/>
+  <!-- Haste lisa da broca 1,8 mm atravessando os 2 furos durante a secagem! -->
+  <rect x="359" y="318" width="12" height="152" fill="#CFD8DC" stroke="#00E5FF" stroke-width="1.6"/>
+  <text x="365" y="488" fill="#00E5FF" font-family="Consolas, monospace" font-size="9.5" font-weight="bold" text-anchor="middle">Haste lisa da broca Ø 1,8</text>
+  <text x="365" y="503" fill="#ECEFF1" font-family="Consolas, monospace" font-size="9.5" text-anchor="middle">atravessando os 2 furos</text>
+  <text x="365" y="517" fill="#ECEFF1" font-family="Consolas, monospace" font-size="9.5" text-anchor="middle">enquanto cola os pilares!</text>
+  <text x="365" y="534" fill="#69F0AE" font-family="Consolas, monospace" font-size="9.5" text-anchor="middle">Depois de seco, puxe a</text>
+  <text x="365" y="548" fill="#69F0AE" font-family="Consolas, monospace" font-size="9.5" text-anchor="middle">broca → 0,00 mm desalinho!</text>
+
+  <!-- PASSO 3: Cartão-Calço 0,6 mm + Miçanga e Haste -->
+  <rect x="486" y="282" width="216" height="282" rx="6" fill="#0E1D2E" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="498" y="304" fill="#FFD54F" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold">PASSO 3 — CALÇO 0,6 mm</text>
+  <!-- Mesa + Cartão Calço Amarelo 0,6 mm -->
+  <line x1="506" y1="462" x2="682" y2="462" stroke="#78909C" stroke-width="2"/>
+  <rect x="556" y="455" width="96" height="7" fill="#FFD54F"/>
+  <!-- Pórtico -->
+  <rect x="534" y="426" width="24" height="36" fill="#1565C0"/>
+  <rect x="630" y="426" width="24" height="36" fill="#1565C0"/>
+  <rect x="534" y="412" width="120" height="14" fill="#1E88E5"/>
+  <rect x="534" y="364" width="24" height="48" fill="#1565C0"/>
+  <rect x="630" y="364" width="24" height="48" fill="#1565C0"/>
+  <rect x="534" y="350" width="120" height="14" fill="#1E88E5"/>
+  <!-- Eixo + Ímã pousado no calço + Miçanga + Haste -->
+  <rect x="589" y="325" width="10" height="114" fill="#FFB74D"/>
+  <rect x="569" y="437" width="50" height="18" fill="#E53935"/>
+  <ellipse cx="594" cy="343" rx="12" ry="7" fill="#26A69A" stroke="#FFFFFF" stroke-width="1.2"/>
+  <line x1="538" y1="331" x2="660" y2="331" stroke="#ECEFF1" stroke-width="3"/>
+
+  <text x="594" y="488" fill="#FFD54F" font-family="Consolas, monospace" font-size="9.5" font-weight="bold" text-anchor="middle">1. Passe o eixo por baixo</text>
+  <text x="594" y="502" fill="#ECEFF1" font-family="Consolas, monospace" font-size="9.5" text-anchor="middle">   apoiando o ímã num</text>
+  <text x="594" y="516" fill="#FFD54F" font-family="Consolas, monospace" font-size="9.5" text-anchor="middle">   cartão plástico 0,6 mm.</text>
+  <text x="594" y="531" fill="#ECEFF1" font-family="Consolas, monospace" font-size="9.5" text-anchor="middle">2. Vista a miçanga, cole a</text>
+  <text x="594" y="546" fill="#80CBC4" font-family="Consolas, monospace" font-size="9.5" text-anchor="middle">   haste no topo e puxe o calço!</text>
+
+  <!-- PASSO 4: Balancear Contrapeso 35° e Colar no Convés -->
+  <rect x="715" y="282" width="217" height="282" rx="6" fill="#0E1D2E" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="727" y="304" fill="#FFD54F" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold">PASSO 4 — BALANÇO + PROA</text>
+  <!-- Desenho Passo 4 inclinado 35° mostrando biruta equilibrada -->
+  <g transform="translate(823, 405) rotate(25)">
+    <rect x="-75" y="28" width="150" height="14" fill="#6D4C41" stroke="#D7CCC8" stroke-width="1.2"/>
+    <rect x="-42" y="-32" width="16" height="60" fill="#1565C0"/>
+    <rect x="26" y="-32" width="16" height="60" fill="#1565C0"/>
+    <rect x="-42" y="-36" width="84" height="10" fill="#1E88E5"/>
+    <rect x="-42" y="0" width="84" height="10" fill="#1E88E5"/>
+    <rect x="-4" y="-52" width="8" height="72" fill="#FFB74D"/>
+    <rect x="-18" y="13" width="36" height="12" fill="#E53935"/>
+    <line x1="-46" y1="-52" x2="64" y2="-52" stroke="#ECEFF1" stroke-width="2.6"/>
+    <circle cx="-44" cy="-52" r="7" fill="#FFD54F"/>
+    <polygon points="28,-52 66,-72 66,-38" fill="#00E5FF" opacity="0.5" stroke="#00E5FF" stroke-width="1.4"/>
+  </g>
+  <text x="823" y="488" fill="#69F0AE" font-family="Consolas, monospace" font-size="9.5" font-weight="bold" text-anchor="middle">1. Ajuste o fio de solda na</text>
+  <text x="823" y="502" fill="#ECEFF1" font-family="Consolas, monospace" font-size="9.5" text-anchor="middle">   frente até inclinar 35°</text>
+  <text x="823" y="516" fill="#ECEFF1" font-family="Consolas, monospace" font-size="9.5" text-anchor="middle">   sem a cauda cair!</text>
+  <text x="823" y="531" fill="#00E5FF" font-family="Consolas, monospace" font-size="9.5" text-anchor="middle">2. Cole os 2 pés do pórtico</text>
+  <text x="823" y="546" fill="#FFD54F" font-family="Consolas, monospace" font-size="9.5" text-anchor="middle">   em X=25mm lendo IDEAL OK!</text>
+
+  <!-- Carimbo Técnico -->
+  <line x1="12" y1="578" x2="948" y2="578" stroke="#234975" stroke-width="1.5"/>
+  <text x="28" y="597" fill="#B0BEC5" font-family="Consolas, monospace" font-size="11">PROJETO: VELEIRO RC AUTÔNOMO NÍVEL 2 — MONTAGEM PASSO A PASSO DA BIRUTA</text>
+  <text x="932" y="597" fill="#00E5FF" font-family="Consolas, monospace" font-size="11" font-weight="bold" text-anchor="end">UNID: mm | PRANCHA 08 / 08</text>
+</svg>

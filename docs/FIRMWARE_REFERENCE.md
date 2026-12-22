@@ -1,10 +1,10 @@
-# Referência do Firmware - Veleiro RC (v16.0)
+# Referência do Firmware - Veleiro RC (v16.1)
 
 ## 1. Visão Geral do Firmware
-Este documento descreve o funcionamento do firmware **Veleiro.ino v16.0** para o micro-veleiro RC de 38 cm:
+Este documento descreve o funcionamento do firmware **Veleiro.ino v16.1** para o micro-veleiro RC de 38 cm:
 - **Plataforma:** Arduino Pro Mini / Nano (ATmega328P 16MHz)
 - **Comunicação:** HC-12 em 433 MHz via Hardware Serial (`D0`/`D1`) com protocolo half-duplex sincronizado v2.0 (`0xC4`/`0xC2`/`0xC3`) e retrocompatibilidade v1.0 (`0xC0`/`0xC1`)
-- **Barramento I2C Plug-and-Play (`A4`/`A5`):** Detecção automática no boot + reconexão a quente a cada 3 s para `MPU6050` (`0x68`/`0x69`), `QMC5883L` (`0x0D`) / `HMC5883L` (`0x1E`) e `AS5600` (`0x36`), com pull-ups internos de 5 V desligados e `Wire.setWireTimeout(3000, true)`
+- **Barramento I2C Plug-and-Play (`A4`/`A5`):** Detecção automática no boot + reconexão a quente a cada 3 s para `MPU6050` (`0x68`/`0x69`), `QMC5883L` (`0x0D`) / `HMC5883L` (`0x1E`) e `AS5600` (`0x36`), mantendo pull-up fraco interno ativo (evita barramento flutuando em `0 V` quando sem sensores conectados, ficando grampeado em `~3,4 V` pelos resistores `4,7 kΩ` de `3,3 V` dos módulos quando instalados) e timeout de hardware incondicional `Wire.setWireTimeout(3000, true)`
 - **Segurança Ativa:** Proteção contra bootloop de Watchdog na seção `.init3`, Watchdog Timer de 2 s, timeout serial (50 ms), pré-posicionamento de servos antes do `attach()`, `tabelaVela` em `PROGMEM` (poupando 256 bytes de SRAM) e failsafe de 5 s (Pairar Seguro ou Retorno DR opcional)
 - **Persistência EEPROM:** Estrutura `ConfigEEPROM` protegida por Magic `0x5636` e CRC8
 

@@ -1,9 +1,9 @@
 // =========================================================================================
-// CÓDIGO VELEIRO RC v16.0 - AUTOMAÇÃO NÍVEL 2 + BIRUTA AS5600 + PROTOCOLO v2.0
+// CÓDIGO VELEIRO RC v16.1 - AUTOMAÇÃO NÍVEL 2 + BIRUTA AS5600 + PROTOCOLO v2.0
 // =========================================================================================
 // Hardware: Arduino Pro Mini / Nano (ATmega328P @ 16MHz, 5V)
 // Rádio: HC-12 nos pinos D0 (RX) e D1 (TX) via Hardware Serial (9600 bps)
-// Barramento I2C (A4=SDA, A5=SCL, pull-ups internos 5V desativados p/ módulos 3.3V):
+// Barramento I2C (A4=SDA, A5=SCL, timeout hardware 3ms ativo + pull-up seguro c/ ou s/ sensores):
 //   - MPU6050 (0x68/0x69): Roll, Pitch, GyroZ, Auto-Gust & VPP Vento
 //   - QMC5883L (0x0D) / HMC5883L (0x1E): Bússola 3D Tilt-Compensated + Harmônica Biruta
 //   - AS5600 (0x36): Biruta Magnética sem furo (AWA -180..+180 + Diagnóstico de Ímã)
@@ -339,26 +339,47 @@ float wrap360(float deg) {
 }
 
 // ===============================
-// UTILITÁRIOS I2C SEGUROS
+// UTILITÁRIOS I2C SEGUROS (COM DETECÇÃO DE TIMEOUT E ABORTO RÁPIDO)
 // ===============================
+bool i2cBusTravado = false;
+
 bool i2cPing(byte addr) {
+  Wire.clearWireTimeoutFlag();
   Wire.beginTransmission(addr);
-  return (Wire.endTransmission() == 0);
+  byte err = Wire.endTransmission();
+  if (err == 5 || Wire.getWireTimeoutFlag()) {
+    Wire.clearWireTimeoutFlag();
+    i2cBusTravado = true;
+    return false;
+  }
+  return (err == 0);
 }
 
 bool i2cWriteReg(byte addr, byte reg, byte val) {
+  Wire.clearWireTimeoutFlag();
   Wire.beginTransmission(addr);
   Wire.write(reg);
   Wire.write(val);
-  return (Wire.endTransmission() == 0);
+  byte err = Wire.endTransmission();
+  if (err == 5 || Wire.getWireTimeoutFlag()) {
+    Wire.clearWireTimeoutFlag();
+    return false;
+  }
+  return (err == 0);
 }
 
 bool i2cReadBytes(byte addr, byte reg, byte count, byte* dest) {
+  Wire.clearWireTimeoutFlag();
   Wire.beginTransmission(addr);
   Wire.write(reg);
-  if (Wire.endTransmission(false) != 0) return false;
-  byte got = Wire.requestFrom((int)addr, (int)count);
-  if (got < count) {
+  byte err = Wire.endTransmission(false);
+  if (err != 0 || Wire.getWireTimeoutFlag()) {
+    Wire.clearWireTimeoutFlag();
+    return false;
+  }
+  byte got = Wire.requestFrom((uint8_t)addr, (uint8_t)count);
+  if (Wire.getWireTimeoutFlag() || got < count) {
+    Wire.clearWireTimeoutFlag();
     while (Wire.available()) Wire.read();
     return false;
   }
@@ -369,14 +390,17 @@ bool i2cReadBytes(byte addr, byte reg, byte count, byte* dest) {
 }
 
 void detectarEInicializarSensores() {
+  i2cBusTravado = false;
+
   // 1. MPU6050 (0x68 ou 0x69)
   if (!mpuOnline) {
     byte cand = 0;
     if (i2cPing(0x68)) cand = 0x68;
-    else if (i2cPing(0x69)) cand = 0x69;
+    else if (!i2cBusTravado && i2cPing(0x69)) cand = 0x69;
+    if (i2cBusTravado) return;
     if (cand != 0) {
       byte who = 0;
-      if (i2cReadBytes(cand, 0x75, 1, &who) && (who == 0x68 || who == 0x70 || who == 0x71 || who == 0x72)) {
+      if (i2cReadBytes(cand, 0x75, 1, &who) && (who == 0x68 || who == 0x70 || who == 0x71 || who == 0x72 || who == 0x98)) {
         mpuAddr = cand;
         i2cWriteReg(mpuAddr, 0x6B, 0x00); // Acorda
         i2cWriteReg(mpuAddr, 0x1A, 0x04); // DLPF ~20Hz
@@ -387,6 +411,8 @@ void detectarEInicializarSensores() {
     }
   }
 
+  if (i2cBusTravado) return;
+
   // 2. Bússola QMC5883L (0x0D) ou HMC5883L (0x1E)
   if (!compOnline) {
     if (i2cPing(0x0D)) {
@@ -394,7 +420,7 @@ void detectarEInicializarSensores() {
       i2cWriteReg(compAddr, 0x0B, 0x01); // Set/Reset period
       i2cWriteReg(compAddr, 0x09, 0x1D); // Continuous, 200Hz, 8G, OSR 512
       compOnline = true;
-    } else if (i2cPing(0x1E)) {
+    } else if (!i2cBusTravado && i2cPing(0x1E)) {
       compAddr = 0x1E;
       i2cWriteReg(compAddr, 0x00, 0x70); // 8-avg, 15Hz
       i2cWriteReg(compAddr, 0x01, 0x20); // Gain 1.3Ga
@@ -402,6 +428,8 @@ void detectarEInicializarSensores() {
       compOnline = true;
     }
   }
+
+  if (i2cBusTravado) return;
 
   // 3. AS5600 (0x36)
   if (!as5600Online) {
@@ -1213,15 +1241,18 @@ void setup() {
   servoLeme.attach(pinoServoLeme);
   servoVela.attach(pinoServoVela);
 
-  // I2C seguro para módulos 3.3V com timeout anti-travamento
+  // Arma o Watchdog ANTES de inicializar o barramento I2C
+  wdt_enable(WDTO_2S);
+  wdt_reset();
+
+  // I2C com pull-up interno mantido (evita barramento em 0V quando sem sensores conectados na Etapa 1;
+  // com GY-521/GY-271 conectados, os pull-ups de 4.7k p/ 3.3V grampeiam a linha em ~3.4V seguros)
+  // e timeout incondicional de 3000 us (Wire.h do AVR 1.8.x não define macro WIRE_HAS_TIMEOUT!).
   Wire.begin();
   Wire.setClock(100000UL);
-  digitalWrite(SDA, LOW);
-  digitalWrite(SCL, LOW);
-#if defined(WIRE_HAS_TIMEOUT)
   Wire.setWireTimeout(3000, true);
-#endif
   detectarEInicializarSensores();
+  wdt_reset();
 
   tempoAtual = millis();
   tempoUltimoComando = tempoAtual;
@@ -1233,7 +1264,9 @@ void setup() {
   tempoLastPid = tempoAtual;
   tempoLastI2cProbe = tempoAtual;
 
-  wdt_enable(WDTO_2S);
+  // Dispara sweep visual imediato no boot + pacote inicial de telemetria
+  iniciarAnimacaoBateria();
+  enviarStatusV2();
 }
 
 void loop() {
